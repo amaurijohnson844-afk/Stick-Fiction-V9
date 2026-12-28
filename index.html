@@ -1728,7 +1728,7 @@ class World {
         if (!f && d > 16) { const p = noise2(x / 44, y / 20, s + 45); if (y > 414) { lq[k] = 0x18; } else if (pool < 5 && (j === 31 || fg[k + 32] || lq[k + 32]) && p > .22) { lq[k] = (y > 185 ? 1 : this.region(x, y, d) === 'glimmer' && p > .34 ? 2 : 0) << 4 | 8; pool++; } else pool = 9; } else pool = f ? 0 : pool;
       }
     }
-    if (!this.menu) for (let i = 0; i < 32; i++) { const x = X0 + i, c = this.col(x); if (c.bk !== 'char') continue; const m = Math.round((this.bound(c.i) + this.bound(c.i + 1)) / 2); if (Math.abs(x - m) < 9) { const rim = Math.min(this.surf(m - 10), this.surf(m + 10)) + 4; for (let y = Math.max(Y0, rim); y < Math.min(Y0 + 32, c.h); y++) lq[(y - Y0) * 32 + i] = 0x18; if (Math.abs(x - m) < 4) for (let y = Math.max(Y0, c.h); y < Math.min(Y0 + 32, c.h + 46); y++) { const k = (y - Y0) * 32 + i; fg[k] = 0; lq[k] = 0x18; } } }
+    if (!this.menu) for (let i = 0; i < 32; i++) { const x = X0 + i, c = this.col(x); if (c.bk !== 'char') continue; const m = Math.round((this.bound(c.i) + this.bound(c.i + 1)) / 2); if (Math.abs(x - m) < 9 && !Cool.built(this, c.i, m)) { const rim = Math.min(this.surf(m - 10), this.surf(m + 10)) + 4; for (let y = Math.max(Y0, rim); y < Math.min(Y0 + 32, c.h); y++) lq[(y - Y0) * 32 + i] = 0x18; if (Math.abs(x - m) < 4) for (let y = Math.max(Y0, c.h); y < Math.min(Y0 + 32, c.h + 46); y++) { const k = (y - Y0) * 32 + i; fg[k] = 0; lq[k] = 0x18; } } }
     const feats = this.features(X0, Y0, X0 + 31, Y0 + 31);
     for (const f of feats) { for (let y = Math.max(Y0, f.y); y < Math.min(Y0 + 32, f.y + f.h); y++) for (let x = Math.max(X0, f.x); x < Math.min(X0 + 32, f.x + f.w); x++) { const q = (y - f.y) * f.w + x - f.x, k = (y - Y0) * 32 + x - X0; if (f.f[q] >= 0) { fg[k] = f.f[q]; meta[k] = f.m[q]; lq[k] = 0; } if (f.l[q] >= 0) lq[k] = f.l[q]; if (f.b[q] >= 0) bg[k] = f.b[q]; } }
     this.decorate(ch, feats);
@@ -1814,11 +1814,11 @@ class World {
     if (!this.active.size) return; const now = [...this.active]; this.active.clear(); let n = 0;
     for (const k of now) {
       if (++n > 2600) { this.active.add(k); continue; } const [x, y] = unTk(k); if (!this.has(x >> 5, y >> 5)) continue; const c = this.chunk(x >> 5, y >> 5), i = ((y & 31) << 5) | (x & 31), v = c.lq[i]; if (!v) continue; const ty = v >> 4; let lv = v & 15;
-      if (isSolid(c.fg[i])) { c.lq[i] = 0; continue; } if (y > CORE + 40) continue;
+      if (isSolid(c.fg[i])) { c.lq[i] = 0; continue; } const hot = ty === 1; if (hot && Cool.at(this, x, y)) { c.lq[i] = 0; this.wake(x, y); if (chance(.3) && typeof FX !== 'undefined') FX.steam(x, y); continue; } if (y > CORE + 40) continue;
       const mix = (xx, yy, o) => { this.setLq(xx, yy, 0); this.setFg(xx, yy, B_(ty + (o >> 4) === 1 ? 'nightglass' : 'moonstone')); if (typeof FX !== 'undefined') FX.steam(xx, yy); };
       if (!this.has(x >> 5, (y + 1) >> 5)) continue;
-      const dv = this.lqAt(x, y + 1); if (!this.solid(x, y + 1)) { if (dv && (dv >> 4) !== ty) { mix(x, y + 1, dv); continue; } const room = 8 - (dv & 15); if (room > 0) { const m = Math.min(room, lv); lv -= m; this.setLq(x, y + 1, ty << 4 | ((dv & 15) + m)); c.lq[i] = lv ? ty << 4 | lv : 0; this.wake(x, y); this.washed(x, y + 1); if (!lv) continue; } }
-      const L = this.has((x - 1) >> 5, y >> 5) && !this.solid(x - 1, y), R = this.has((x + 1) >> 5, y >> 5) && !this.solid(x + 1, y), lq = L ? this.lqAt(x - 1, y) : 0, rq = R ? this.lqAt(x + 1, y) : 0; if (L && lq && (lq >> 4) !== ty) { mix(x - 1, y, lq); continue; } if (R && rq && (rq >> 4) !== ty) { mix(x + 1, y, rq); continue; }
+      const dv = this.lqAt(x, y + 1); if (!this.solid(x, y + 1) && !(hot && Cool.at(this, x, y + 1))) { if (dv && (dv >> 4) !== ty) { mix(x, y + 1, dv); continue; } const room = 8 - (dv & 15); if (room > 0) { const m = Math.min(room, lv); lv -= m; this.setLq(x, y + 1, ty << 4 | ((dv & 15) + m)); c.lq[i] = lv ? ty << 4 | lv : 0; this.wake(x, y); this.washed(x, y + 1); if (!lv) continue; } }
+      const L = this.has((x - 1) >> 5, y >> 5) && !this.solid(x - 1, y) && !(hot && Cool.at(this, x - 1, y)), R = this.has((x + 1) >> 5, y >> 5) && !this.solid(x + 1, y) && !(hot && Cool.at(this, x + 1, y)), lq = L ? this.lqAt(x - 1, y) : 0, rq = R ? this.lqAt(x + 1, y) : 0; if (L && lq && (lq >> 4) !== ty) { mix(x - 1, y, lq); continue; } if (R && rq && (rq >> 4) !== ty) { mix(x + 1, y, rq); continue; }
       const l = lq & 15, r = rq & 15; if (lv === 1 && !l && !r) { if (this.solid(x, y + 1) && chance(.02)) c.lq[i] = 0; continue; }
       if (L && l < lv - 1 && (!R || l <= r)) { this.setLq(x - 1, y, ty << 4 | (l + 1)); c.lq[i] = ty << 4 | (lv - 1); this.wake(x, y); if (!l) this.washed(x - 1, y); } else if (R && r < lv - 1) { this.setLq(x + 1, y, ty << 4 | (r + 1)); c.lq[i] = ty << 4 | (lv - 1); this.wake(x, y); if (!r) this.washed(x + 1, y); }
     }
@@ -5515,7 +5515,7 @@ const Game = {
   ghost(p, I, it) { const t = this.tileAt(p, I); if (!t) return null; let b = null; if (it.kind === 'wall') return { x: t[0], y: t[1], w: 1, h: 1, ok: this.world.bgAt(t[0], t[1]) !== it.wall }; if (it.plants) b = BLOCK[it.plants]; else if (it.block) b = BLOCKS[it.block]; if (!b) return null; const fw = b.fw || 1, fh = b.fh || 1, ox = t[0] - Math.floor((fw - 1) / 2), oy = t[1] - (b.hang ? 0 : fh - 1); return { x: ox, y: oy, w: fw, h: fh, b, ok: this.world.canPlace(ox, oy, b) && !this.blocked(ox, oy, b) }; },
   blocked(x, y, b) { if (b.solid !== 1) return false; const r = [x * T + 1, y * T + 1, (x + 1) * T - 1, (y + 1) * T - 1]; for (const p of this.players()) if (!p.dead && overlap(r, p.box())) return true; for (const m of Ents.a) if (!m.ghost && overlap(r, m.box())) return true; return false; },
   placeAt(p, I, it) {
-    const w = this.world; if (it.pours) { if (!I.fireHit) return false; const t = this.tileAt(p, I); if (!t || w.solid(...t)) return false; w.setLq(t[0], t[1], it.pours === 'water' ? 8 : it.pours === 'magma' ? 24 : 40); w.wake(t[0], t[1]); if (!this.creative) this.use1(p); Snd.at('splash', t[0] * T, t[1] * T); return true; }
+    const w = this.world; if (it.pours) { if (!I.fireHit) return false; const t = this.tileAt(p, I); if (!t || w.solid(...t)) return false; if (it.pours === 'magma' && Cool.at(w, t[0], t[1])) { this.say('Magma cools down right away in a city. Pour it somewhere else.'); Snd.ui('no'); return false; } w.setLq(t[0], t[1], it.pours === 'water' ? 8 : it.pours === 'magma' ? 24 : 40); w.wake(t[0], t[1]); if (!this.creative) this.use1(p); Snd.at('splash', t[0] * T, t[1] * T); return true; }
     const g = this.ghost(p, I, it); if (!g || !g.ok) return false; const px = (g.x + g.w / 2) * T, py = (g.y + g.h / 2) * T; if (it.kind === 'wall') { let near = w.fgAt(g.x, g.y) > 0; for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (w.bgAt(g.x + i, g.y + j) || w.fgAt(g.x + i, g.y + j)) near = true; if (!near) return false; w.setBg(g.x, g.y, it.wall); } else { w.place(g.x, g.y, g.b, 0); if (g.b.act === 'beacon') Civ.plant(g.x, g.y); }
     if (!this.creative) this.use1(p); Snd.at('place', px, py); FX.puff(px, py + 4, '#e8dccb', 2, 16, { a: .3 }); this.ev('place'); return true;
   },
@@ -6462,9 +6462,9 @@ const HALLB = {
       top: x => 5 + 12 * Math.pow(Math.abs(x - (W - 1) / 2) / (W / 2 - 2), 3) + (noise1(x / 5, S) + 1) * 1.6, floor: x => glassy(x) ? 'glass_ember' : C.path, shell: (x, y) => h01(x, y, S) > .7 ? 'cracked_basalt' : h01(x, y, S + 1) > .93 ? 'gemblock_emberstone' : 'basalt',
       wall: (x, y, t) => { const u = Math.abs((x + 6) % 12 - 6), d = gy - y; return u < 1 ? 'pillar_cinderrock' : d > 17 && d < 19 ? 'polish_basalt' : u > 2 && u < 6 && d > 19 && y > t + 2 && d < 27 ? 'glass_scarlet' : h01(x, y, S) > .86 ? 'cracked_cinderrock' : 'brick_cinderrock'; },
       low: tp => {
-        for (let x = 0; x < W; x++) for (let y = gy + 1; y < gy + 7; y++) bp.set(x, y, 'polish_basalt'); bp.water(7, gy + 1, W - 15, 4, 1);
+        for (let x = 0; x < W; x++) for (let y = gy + 1; y < gy + 7; y++) bp.set(x, y, 'polish_basalt'); bp.rect(7, gy + 1, W - 15, 4, 'coldlava');
         /* a glass gutter full of fire over the square */
-        const a = 28, b = W - 29, y = gy - 22; for (let x = a; x <= b; x++) { bp.set(x, y, x % 8 < 2 ? 'polish_basalt' : 'glass_ember'); } bp.water(a + 1, y - 2, b - a - 1, 2, 1); for (const q of [a, b]) for (let j = tp[q]; j < y; j++) bp.set(q, j, 'pillar_cinderrock');
+        const a = 28, b = W - 29, y = gy - 22; for (let x = a; x <= b; x++) { bp.set(x, y, x % 8 < 2 ? 'polish_basalt' : 'glass_ember'); } bp.rect(a + 1, y - 2, b - a - 1, 2, 'coldlava'); for (const q of [a, b]) for (let j = tp[q]; j < y; j++) bp.set(q, j, 'pillar_cinderrock');
       },
     });
   },
@@ -13951,6 +13951,38 @@ const Calm = {
   /* the armies have to walk there first */
   Wars.declare = function (q, t) { const w = wd.call(this, q, t); this.cd[w.id] = Horde.cd[w.id] = Game.tick + 10800; return w; };
   Wars.calm = function (k, up) { const D = this.d, t = D.ten[k], v = t && t.v; wc.call(this, k, up); if (!t || t.v === v) return; if (up && t.v >= 100) t.me = 1; else if (!up) { delete t.me; if (t.w && t.v < 85) { delete t.w; this.say(`The ${CIVS[t.a].n} and the ${CIVS[t.b].n} sent their soldiers home because of you.`, t.a, 1); } } };
+}
+
+</script>
+<script>/* js/cool.js */
+'use strict';
+/* No lava in cities.
+   Volcanoes do not open inside a city, lava near a city is gone, and lava from outside stops at the edge as if there were a wall.
+   The people who live underground on a lake of fire now live on one that has set: it still glows, but it does not run. */
+addBlock('coldlava', 'Set lava', { pat: 'glassrock', col: '#ff6a24', hard: 50, light: hex2rgb('#ff7a2a').map(v => v / 255 * .6), glow: 1, rar: 1, d: 'Lava that has set. It glows, but it does not run and it does not burn.' });
+const Cool = {
+  NONE: [],
+  /* is the volcano in the middle of this land (at m) under or right next to a city? */
+  built(w, i, m) { for (let j = i - 2; j <= i + 2; j++) { const v = w.villageOf(j); if (v && m + 24 > v.x0 && m - 24 < v.x1) return true; } return false; },
+  /* the parts of the world around this chunk that belong to a city or a village */
+  boxes(w, cx, cy) {
+    return w.cached(`cool${cx},${cy}`, () => {
+      const X0 = cx * 32, Y0 = cy * 32, X1 = X0 + 31, Y1 = Y0 + 31, L = [], add = (a, b, c, d) => { if (b >= X0 && a <= X1 && d >= Y0 && c <= Y1) L.push([a, b, c, d]); };
+      if (Y1 < SPY) { for (const { v } of w.townsNear((X0 + 16) * T, (Y0 + 16) * T, 2600)) add(v.x0 - 12, v.x1 + 12, v.y - 70, v.y + 30); return L.length ? L : this.NONE; }
+      const i0 = w.cellAt(X0 - 60), i1 = w.cellAt(X1 + 60); for (let i = i0 - 1; i <= i1 + 1; i++) {
+        const v = w.villageOf(i); if (v) add(v.x0 - 16, v.x1 + 16, v.y - 240, v.y + 100); if (Y1 < 20 || !w.hallOf) continue;
+        const h = w.hallOf(i); if (!h) continue; add(h.x0 - 16, h.x1 + 16, h.y - HALLUP - 14, h.y + HALLDN + 10); for (const f of w.hallParts(i)) add(f.x - 5, f.x + f.w + 5, f.y - 5, f.y + f.h + 5);
+      } return L.length ? L : this.NONE;
+    }) || this.NONE;
+  },
+  at(w, x, y) { if (w.menu) return false; for (const b of this.boxes(w, x >> 5, y >> 5)) if (x >= b[0] && x <= b[1] && y >= b[2] && y <= b[3]) return true; return false; },
+};
+{
+  /* land from before, too: whatever ran into the streets is gone the next time you get there */
+  const ge = World.prototype.generate; World.prototype.generate = function (cx, cy) {
+    const c = ge.call(this, cx, cy); if (this.menu) return c; let any = 0; for (let k = 0; k < 1024; k++) if (c.lq[k] >> 4 === 1) { any = 1; break; } if (!any) return c; const L = Cool.boxes(this, cx, cy); if (!L.length) return c;
+    for (let k = 0; k < 1024; k++) if (c.lq[k] >> 4 === 1 && (isSolid(c.fg[k]) || Cool.at(this, cx * 32 + (k & 31), cy * 32 + (k >> 5)))) c.lq[k] = 0; return c;
+  };
 }
 
 </script>
