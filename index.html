@@ -3384,7 +3384,7 @@ const Shots = {
     for (let i = this.a.length - 1; i >= 0; i--) {
       const q = this.a[i]; if (q.dead) { this.a.splice(i, 1); continue; } q.px = q.x; q.py = q.y; q.t += DT; q.life -= DT; if (q.life <= 0) { if (q.boom) this.boom(q); this.a.splice(i, 1); continue; }
       if (q.wait > 0) { q.wait -= DT; continue; } q.vy += q.g * DT; if (q.drag) { const f = Math.exp(-q.drag * DT); q.vx *= f; q.vy *= f; } if (q.acc) { const f = 1 + q.acc * DT; q.vx *= f; q.vy *= f; }
-      if (q.home) { let t = null; if (q.foe) t = Ents.prey(q, 520); else { let b = 210; for (const e of Game.targets(q.by)) { const d = hyp(e.cx - q.x, e.cy - q.y); if (d < b && !q.hit.has(e)) { b = d; t = e; } } } if (t) { const v = hyp(q.vx, q.vy), a = Math.atan2(q.vy, q.vx), d = angDiff(a, Math.atan2(t.cy - q.y, t.cx - q.x)), n = a + clamp(d, -q.home * DT, q.home * DT); q.vx = Math.cos(n) * v; q.vy = Math.sin(n) * v; } }
+      if (q.home) { let t = null; if (q.foe) t = Ents.prey(q, 520); else { let b = 210; for (const e of Game.targets(q.by)) { if (e.fk && !e.D.foe) continue; const d = hyp(e.cx - q.x, e.cy - q.y); if (d < b && !q.hit.has(e)) { b = d; t = e; } } } if (t) { const v = hyp(q.vx, q.vy), a = Math.atan2(q.vy, q.vx), d = angDiff(a, Math.atan2(t.cy - q.y, t.cx - q.x)), n = a + clamp(d, -q.home * DT, q.home * DT); q.vx = Math.cos(n) * v; q.vy = Math.sin(n) * v; } }
       const v = hyp(q.vx, q.vy), n = Math.max(1, Math.ceil(v * DT / 7)); for (let s = 0; s < n && !q.dead; s++) {
         q.x += q.vx * DT / n; q.y += q.vy * DT / n;
         if (!q.thru && w.solidPx(q.x, q.y)) { if (q.k === 'wave') { q.dead = 1; FX.spark(q.x, q.y, q.c, 12, 160, { white: 1 }); break; } if (q.bounce > 0) { q.bounce--; const X = q.x - q.vx * DT / n, Y = q.y - q.vy * DT / n; if (w.solidPx(q.x, Y)) q.vx *= -(q.rest || 1); if (w.solidPx(X, q.y)) q.vy *= -(q.rest || 1); q.x = X; q.y = Y; FX.spark(q.x, q.y, q.c, 3, 80); Snd.at('tick', q.x, q.y); break; } q.x -= q.vx * DT / n; q.y -= q.vy * DT / n; this.end(q, 1); break; }
@@ -6927,7 +6927,7 @@ UI.civTabs = function (S, L, A, draw) {
     for (const k of CIV_KEYS.filter(c => F === 'All' || REALM(c) === F).sort((a, b) => ord[Nat.st(a)] - ord[Nat.st(b)] || Civ.rep(b) - Civ.rep(a) || (Nat.known(b) ? 1 : 0) - (Nat.known(a) ? 1 : 0))) {
       const C = CIVS[k], s = Nat.st(k), kn = Nat.known(k), l = Civ.lvl(k), r = Civ.rep(k), nx = REP[l + 1], q = Nat.rel(k), e = el('div', kn ? '' : 'unk'), h = el('div', 'nch'), hm = el('div', 'shm'), rl = el('em', 'rel', kn ? RELN[s][0] : 'Not met'); e.style.setProperty('--c', C.c1); rl.style.color = RELN[s][1]; hm.append(el('b', '', C.n), el('span', 'hint', `${REALM(k)}, ${BIOME[C.biome].n}`)); const fl = s === 'one' ? [Nat.c, Nat.e] : [C.c1, NEMB[k] || 'sun']; h.append(flagEl(fl[0], fl[1]), hm, rl); e.append(h); G.append(e);
       const w = el('span', 'hint', ''), look = () => { const v = Nat.find(k); w.textContent = v ? `Nearest: ${v.name}, ${wayTo(v)}` : 'No village of theirs anywhere near.'; }; if (!kn) { const b = UI.btn('Where are they?', 'btn sm', () => { look(); b.replaceWith(w); }); e.append(el('span', '', C.like), b); continue; } look(); e.append(Nat.stats(k, () => { S.mc = k; S.ms = {}; draw('market'); }));
-      e.append(el('span', '', s === 'one' ? statLine(KINP[k]) || C.like : C.like)); if (s !== 'one') { const a = el('div', 'nrw'); a.append(el('span', 'hint', r < 0 ? 'Angry' : REP[l][0]), bar(nx ? (r - REP[l][1]) / (nx[1] - REP[l][1]) : 1, C.c1), el('span', 'hint', nx ? `${Math.max(0, nx[1] - r)} to ${nx[0]}` : 'Friends for life')); e.append(a); if (s === 'war') { const z = el('div', 'nrw'); z.append(el('span', 'hint', 'Strength'), bar(q.pw / 100, '#ff6a5a'), el('span', 'hint', `Won ${q.won}, lost ${q.lost}`)); e.append(z); } const lk = el('div', 'rowb nd'); lk.append(el('span', 'hint', 'They like'), ...C.want.filter(z => ITEM[z]).map(z => { const i = icn(z); i.title = ITEM[z].name; return i; })); e.append(lk, el('span', 'hint', TEMPER[Nat.temper(k)])); } e.append(w); if (!D.me || s === 'one') continue;
+      e.append(el('span', '', s === 'one' ? statLine(KINP[k]) || C.like : C.like)); if (s !== 'one') { const a = el('div', 'nrw'); a.append(el('span', 'hint', r < 0 ? 'Angry' : REP[l][0]), bar(nx ? (r - REP[l][1]) / (nx[1] - REP[l][1]) : 1, C.c1), el('span', 'hint', nx ? `${Math.max(0, nx[1] - r)} to ${nx[0]}` : 'Friends for life')); e.append(a); if (s === 'war') { const z = el('div', 'nrw'); z.append(el('span', 'hint', 'Strength'), bar(q.pw / 100, '#ff6a5a'), el('span', 'hint', `Won ${q.won}, lost ${q.lost}`)); e.append(z); } const lk = el('div', 'rowb nd'); lk.append(el('span', 'hint', 'They like'), ...C.want.filter(z => ITEM[z]).map(z => { const i = icn(z); i.title = ITEM[z].name; return i; })); e.append(lk, el('span', 'hint', TEMPER[Nat.temper(k)])); } e.append(w); if (Grudge.was(k)) e.append(Grudge.row(k, () => draw('people'))); if (!D.me || s === 'one') continue;
       const act = el('div', 'nac'), deal = (t, c, ok, why, fn) => { const x = el('div', 'nde'), b = UI.btn(t, 'btn sm', () => { if (c && !Nat.can(c)) return; if (c) Nat.pay(c); UI.close(true); fn(); }); b.disabled = !ok || (c && !Nat.can(c)); x.append(b); if (why && !ok) x.append(el('span', 'hint', why)); else if (c) x.append(costs(c)); act.append(x); };
       if (s === 'war') { const soft = q.pw < 55 && q.won > q.lost; deal(soft ? 'Accept their surrender' : 'Buy peace', soft ? null : Nat.price(k, 'peace'), true, '', () => Nat.peace(k, soft ? 'won' : 'paid')); act.append(el('span', 'hint', soft ? 'They are tired and would sign right now.' : 'Win a battle at one of their villages and they will ask for peace.')); }
       else { if (s === 'calm' || s === 'peace') deal('Trade pact', Nat.price(k, 'pact'), l >= 2, 'Needs a Friend. Trade, bring gifts and help them.', () => Nat.pact(k)); if (s === 'calm' || s === 'peace' || s === 'pact') deal('Alliance', Nat.price(k, 'ally'), l >= 3, 'Needs Kin.', () => Nat.ally(k)); if (s === 'ally') deal('Become one nation', null, l >= 4, 'Needs an Ally in standing too.', () => Nat.unite(k, 'peace')); deal('Pay them to join you', [['cash', Nat.joinP()]], true, '', () => Nat.unite(k, 'peace')); const t = Civ.town(); if (l >= 2 && t) { const f = Civ.free(t).length; deal('Invite settlers', null, f > 0, `${t.name} has no free room.`, () => { Civ.settle(t, k); }); } const b = sure('Declare war', 'Really go to war?', 'btn sm bad', () => UI.open('casus', k)); act.append(b); } e.append(act);
@@ -13303,6 +13303,82 @@ UI.W.god = function (B) {
 }
 ACH.splice(ACH.length - 1, 0, ['god', 'Safe with the gods', 'Give up a legendary item for the God chest.', 'god', 1]);
 Object.assign(TINFO, { god: ['make', 3, 'godchest'] });
+
+</script>
+<script>/* js/grudge.js */
+'use strict';
+/* Once you have been at war with a people, theirs can be attacked, and nobody else's. It stays that way after the war, until you make them
+   partners or friends or say in the Civilizations window that you want to spare them. Children are never touched. New people move in after a few days. */
+const Grudge = {
+  DAYS: 3, g: [], gt: -1, F: [], hot: 0, host: null, sets: new Map(),
+  /* have you ever been at war with them? */
+  was(c) { const r = Civ.D && Civ.D.rel && Civ.D.rel[c]; return !!r && (r.s === 'war' || !!r.wr || r.won > 0 || r.lost > 0); },
+  /* may you attack them right now? */
+  open(c) { if (Game.rec && Game.rec.guest) return !!this.host && this.host.has(c); const r = Civ.D && Civ.D.rel && Civ.D.rel[c]; return this.was(c) && !r.sp && r.s !== 'pact' && r.s !== 'ally'; },
+  can(n) { return !!n && !n.town && !n.dead && !n.gone && !n.rush && n.role !== 'child' && n.v && !n.v.car && n.vk !== 'mt' && this.open(n.civ); },
+  war(c) { return Game.rec.guest ? 1 : Nat.st(c) === 'war' ? 1 : 0; },
+  /* everybody in reach, once a tick */
+  aims() {
+    if (this.gt === Game.tick) return this.g; this.gt = Game.tick; const g = this.g = [], p = Game.me; if (!Civ.D || p.dead) return g;
+    for (const L of Civ.on.values()) for (const n of L) if (Math.abs(n.x - p.x) < 800 && Math.abs(n.y - p.y) < 520 && this.can(n)) g.push(n.gk || (n.gk = new GrudgeOne(n)));
+    const v = Mega.now; if (v && v.A && this.open(v.civ)) Mega.each(v, p.x - 760, p.y - 440, p.x + 760, p.y + 440, (c, s, O, l, al) => { if (al < .8) return; const a = c.gk || (c.gk = new GrudgeOne(null, c, v)); a.x = O.x; a.y = l.Y; a.f = O.f; g.push(a); }); /* a street can be packed: the closest ones count */ if (g.length > 130) { const d = a => Math.abs(a.x - p.x) + Math.abs(a.y - p.y) * 1.6; g.sort((a, b) => d(a) - d(b)); g.length = 130; } return g;
+  },
+  /* they run, and their guards come for you */
+  alarm(x, y) { this.hot = Game.tick + 480; this.at = [x, y]; for (const L of Civ.on.values()) for (const n of L) if (!n.town && Math.abs(n.x - x) < 460 && Math.abs(n.y - y) < 200 && this.open(n.civ)) { n.scared = Game.tick + 480; if (n.st === 'sleep') n.wake(); } },
+  /* somebody falls. mine: it was you */
+  fall(a, dx, mine) {
+    const n = a.n, c = a.c, v = a.v, V = Civ.V(v.k), day = Game.world.day, x = a.x, y = a.y; let A = n; a.gone = 1;
+    if (n) { n.dead = 1; const L = Civ.on.get(n.vk), i = L ? L.indexOf(n) : -1; if (i >= 0) L.splice(i, 1); if (n.bed) Civ.beds.delete(n.bed[2]); (V.fk || (V.fk = {}))[n.idx] = day; if (V.q) delete V.q[n.idx]; if (UI.win === 'talk') UI.close(true); }
+    else { (V.fc || (V.fc = {}))[c.id] = day; this.set(v.k).add(c.id); const D = SPECIES[c.sp]; A = new Actor(x, y, Skin.clean({ w: 2, hs: 2, legs: 2, body: 2, arms: 2, core: 1, pat: 0 }), D.k); become(A, c.sp, c.vr); A.gr = true; A.go('ground'); A.face = a.f || 1; A.noHold = true; A.frame(1, .016); }
+    A.emo = null; A.flashT = 0; A.rig.world = Game.world; A.rig.shatter(dx * 190, -150); this.F.push({ A, t: 0 }); if (this.F.length > 26) this.F.shift(); const col = A.rig.sk.c1; if (FX.onView(x, y, 60)) { FX.boom(x, y - 16, col, 24); FX.dots(x, y - 16, col, 18, 120, { life: 1.1, r: 6 }); Snd.at('death', x, y); } if (!mine) return;
+    Net.push('gd', n ? [v.k, 0, n.idx, dx] : [v.k, 1, c.id, dx]); this.alarm(x, y); const q = a.lvl; Drops.add('cash', nice(rnd(8, 26) * (1 + q * .6)), x, y - 14); const G = CIVS[a.civ].give.filter(k => ITEM[k]); if (G.length && chance(.3)) Drops.add(pick(G), 1, x, y - 14); if (n && n.role === 'guard' && n.item && chance(.25)) Drops.add(n.item.key, 1, x, y - 14); Game.ev('kill'); Game.ev('grudge');
+    if (Game.rec.guest) return; const r = Nat.rel(a.civ); if (r.s === 'war') r.pw = Math.max(5, r.pw - 1.5); else { Civ.D.rep[a.civ] = Math.max(-80, Civ.rep(a.civ) - 3); Civ.pk = null; City2.add(v, -4, 'You attacked our people.', 'fk', 40); } UI.dirty = 1;
+  },
+  /* the ones in the crowd of a giant city who are gone */
+  set(k) { let s = this.sets.get(k); if (!s) { const C = ((Civ.D && Civ.D.v[k]) || {}).fc || {}, d = Game.world.day; s = new Set(); for (const i in C) if (d - C[i] < this.DAYS) s.add(+i); else delete C[i]; this.sets.set(k, s); } return s; },
+  /* the ones of a village who are gone, and the new ones who took their place */
+  clean() { const d = Game.world.day; for (const [k, L] of Civ.on) { const V = Civ.D.v[k], K = V && V.fk; if (!K) continue; for (let i = L.length - 1; i >= 0; i--) { const n = L[i], at = K[n.idx]; if (at === undefined || n.town) continue; if (d - at < this.DAYS) { if (n.bed) Civ.beds.delete(n.bed[2]); L.splice(i, 1); } else { delete K[n.idx]; delete V.met[n.idx]; const N = (n.sp ? SPECIES[n.sp].N : FOLKN[n.civ]).split(' '); n.name = N[(n.seed + d) % N.length]; } } } },
+  day() { this.sets.clear(); },
+  tick() {
+    const p = Game.me, k = Game.tick; for (const L of Civ.on.values()) for (const n of L) { const a = n.gk; if (!a || n.dead) continue; if (a.t > 0) { a.t -= DT; if (a.t <= 0 && a.hp < a.hpMax) a.hp = a.hpMax; } for (const s of ['burn', 'poison']) if (a.fx[s] > 0) { a.fx[s] -= DT; if (k % 30 === n.id % 30 && this.can(n)) strikeMob(a, Math.max(1, a.hpMax * .06), { dot: s, by: p }); } }
+    if (this.hot > k && k % 20 === 10 && Mega.now && !p.dead) Mega.hot.push([p.x, p.y]); if (k % 300 === 7 && Net.peers.size && Net.host() && !Game.rec.guest) this.tell();
+  },
+  /* friends who play in your world fight the same people */
+  tell() { const C = CIV_KEYS.filter(c => this.open(c)), O = {}; for (const k of Civ.on.keys()) { const V = Civ.D.v[k]; if (!V) continue; const a = Object.keys(V.fk || {}).map(Number).slice(0, 200), b = Object.keys(V.fc || {}).map(Number).slice(-600); if (a.length || b.length) O[k] = [a, b]; } if (C.length || this.told) Net.push('gk', [C, O]); this.told = C.length; },
+  hear(q, t, d) {
+    if (!Array.isArray(d) || Game.mode !== 'play' || !Civ.D) return; const okK = k => typeof k === 'string' && /^[a-z]{1,3}[-\d][\d,._:a-z-]{0,24}$/.test(k), day = Game.world.day, I = i => Number.isInteger(i) && i >= 0 && i < 9999;
+    if (t === 'gk') { if (Net.host() || !q.h) return; this.host = new Set((Array.isArray(d[0]) ? d[0] : []).filter(c => ownOf(CIVS, c))); const O = d[1] && typeof d[1] === 'object' ? d[1] : {}; for (const k of Object.keys(O).slice(0, 8)) if (okK(k) && Array.isArray(O[k])) { const V = Civ.V(k); for (const [j, f] of [[0, 'fk'], [1, 'fc']]) for (const i of (Array.isArray(O[k][j]) ? O[k][j] : []).slice(0, 600)) if (I(i)) { const F = V[f] || (V[f] = {}); if (F[i] === undefined) { F[i] = day; if (j) this.set(k).add(i); } } } return; }
+    const [k, j, i, dx] = d; if (!okK(k) || !I(i)) return; if (Net.host() && !this.open((this.of(k) || {}).civ)) return; if (!j) { const n = (Civ.on.get(k) || []).find(n => n.idx === i && !n.town); if (n && n.role !== 'child') this.fall(n.gk || (n.gk = new GrudgeOne(n)), dx < 0 ? -1 : 1, 0); return; }
+    const v = Mega.now; if (!v || v.k !== k || !v.A || !v.A[i] || this.set(k).has(i)) return; const c = v.A[i], l = v.L.find(q => i >= q.i && i < q.i + q.n), O = Mega.spot(c, null, {}); if (!l) return; const a = c.gk || (c.gk = new GrudgeOne(null, c, v)); a.x = O.x; a.y = l.Y; a.f = O.f; this.fall(a, dx < 0 ? -1 : 1, 0);
+  },
+  of(k) { const L = Civ.on.get(k); return L && L.length ? L[0].v : Mega.now && Mega.now.k === k ? Mega.now : null; },
+  bars(e) { for (const a of this.g) { if (a.t <= 0 || a.gone || a.hp >= a.hpMax || !FX.onView(a.x, a.y, 40)) continue; const x = Math.round(a.x - 12), y = Math.round(a.y - 43 * a.k); e.fillStyle = 'rgba(6,8,18,.8)'; e.fillRect(x - 1, y - 1, 26, 5); e.fillStyle = '#ff5a6a'; e.fillRect(x, y, Math.max(1, 24 * a.hp / a.hpMax), 3); } },
+  /* the line in the Civilizations window */
+  row(c, redraw) { const r = Nat.rel(c), on = !r.sp, x = el('div', 'rowb nd'); if (r.s === 'pact' || r.s === 'ally') { x.append(el('span', 'hint', 'You are partners now, so you can not attack their people.')); return x; } x.append(el('span', 'hint', on ? 'You were at war, so you can attack their people.' : 'You are sparing their people.'), UI.btn(on ? 'Spare them' : 'Attack them', 'btn sm', () => { if (on) r.sp = 1; else delete r.sp; Snd.ui('hover'); redraw(); })); return x; },
+  clear() { this.g = []; this.gt = -1; this.F.length = 0; this.hot = 0; this.host = null; this.told = 0; this.sets.clear(); },
+};
+/* what your weapons see of one of them. n: somebody with a name, c: a face in the crowd of v */
+class GrudgeOne {
+  constructor(n, c, v) { this.fk = 1; this.n = n; this.c = c; this.v = n ? n.v : v; this.civ = n ? n.civ : v.civ; this.k = n ? n.k : SPECIES[c.sp].k; this.D = Object.create(MOBS.soldier_blade); this.D.loot = []; Object.defineProperty(this.D, 'foe', { get: () => Grudge.war(this.civ) || Grudge.hot > Game.tick ? 1 : 0 }); this.w = 12; this.h = 31 * this.k; this.fx = {}; this.stun = 0; this.kbT = 0; this.t = 0; this.by = new Set(); this._x = this._y = 0; const X = n ? n.x : (v.x0 + v.x1) / 2 * T, Y = n ? n.y : v.y * T; this.lvl = clamp(Game.world.level(X, Y), 1, 13); this.def = this.lvl * (n && n.role === 'guard' ? 1.6 : .4); this.hpMax = this.hp = Math.max(4, Math.round(hpAt(this.lvl) * (n && n.role === 'guard' ? 1.9 : n ? .95 : .6) * Game.hpEase())); }
+  get x() { return this.n ? this.n.x : this._x; } set x(q) { if (this.n) this.n.x = q; else this._x = q; } get y() { return this.n ? this.n.y : this._y; } set y(q) { if (this.n) this.n.y = q; else this._y = q; }
+  get vx() { return this.n ? this.n.vx : 0; } set vx(q) { if (this.n) this.n.vx = q; } get vy() { return this.n ? this.n.vy : 0; } set vy(q) { if (this.n) this.n.vy = q; }
+  get rx() { return this.x; } set rx(q) { } get ry() { return this.y; } set ry(q) { } get cx() { return this.x; } get cy() { return this.y - this.h * .5; } get dead() { return !!this.gone || !!(this.n && this.n.dead); } set dead(q) { if (q && !this.dead) Grudge.fall(this, 1, 1); } get face() { return this.n ? this.n.face : this.f || 1; } set face(q) { }
+  box() { return [this.x - 7, this.y - this.h - 1, this.x + 7, this.y]; } go() { } hurt() { }
+  take(d, o = {}) { if (this.dead) return; const n = this.n, dx = o.dx || Math.sign(this.x - Game.me.x) || 1; this.hp -= d; this.t = 9; if (n) { n.flashT = .1; if (!o.dot) { n.vx = dx * Math.min(260, (o.kb || 90) * .8); n.vy = Math.min(n.vy, -120); n.gr = false; } n.emo = null; n.talkT = 0; } else if (!o.dot) { this.c.o += .2; FX.spark(this.x, this.y - 18, '#ffffff', 4, 90); } if (!o.dot) Grudge.alarm(this.x, this.y); if (this.hp <= 0) Grudge.fall(this, dx, 1); }
+}
+{
+  const tg = Game.targets, st = Game.step, fi = Civ.fill, cl = Civ.clear, fr = Civ.frame, dr = Civ.draw, nd = Civ.newDay, ft = Folk.prototype.tick, ea = Mega.each, se = Nat.set, ge = Net.get, hi = Grow.hire;
+  Grow.hire = function (S) { hi.call(this, S); if (Civ.D) Grudge.clean(); };
+  Game.targets = function (p) { const a = tg.call(this, p); if (!p || !p.me || Duel.on) return a; const g = Grudge.aims(); return g.length ? a.concat(g) : a; };
+  Game.step = function () { const v = st.apply(this, arguments); if (this.mode === 'play' && this.me && Civ.D && !this.world.menu) Grudge.tick(); return v; };
+  Civ.fill = function (P) { fi.call(this, P); if (this.D) Grudge.clean(); }; Civ.clear = function () { cl.call(this); Grudge.clear(); }; Civ.newDay = function () { nd.call(this); Grudge.day(); };
+  Civ.frame = function (a, dt) { fr.call(this, a, dt); const F = Grudge.F; for (let i = F.length - 1; i >= 0; i--) { const q = F[i]; if ((q.t += dt) > 2.8) { F.splice(i, 1); continue; } q.A.alpha = clamp((2.8 - q.t) * 1.6, 0, 1); q.A.frame(a, dt); } };
+  Civ.draw = function (e, a, l) { dr.call(this, e, a, l); if (l) return; for (const q of Grudge.F) if (FX.onView(q.A.x, q.A.y, 90)) Actor.prototype.draw.call(q.A, e); e.globalAlpha = 1; Grudge.bars(e); };
+  Folk.prototype.tick = function () { if (this.scared > Game.tick && !Game.me.dead) this.fear = Game.me; return ft.call(this); };
+  Mega.each = function (v, x0, y0, x1, y1, f) { const S = Civ.D ? Grudge.set(v.k) : null; return ea.call(this, v, x0, y0, x1, y1, S && S.size ? (c, s, O, l, al) => { if (!S.has(c.id)) f(c, s, O, l, al); } : f); };
+  Nat.set = function (c, s) { const r = this.rel(c), b = r.s; if (s === 'war') { r.wr = 1; delete r.sp; } const v = se.call(this, c, s); if (s === 'war' && b !== 'war') setTimeout(() => { if (Game.mode === 'play') UI.toast(`You can attack the people of the ${CIVS[c].n} now.`, CIVS[c].c1); }, 3200); return v; };
+  Net.get = function (q, t, d) { if (t === 'gk' || t === 'gd') return Grudge.hear(q, t, d); return ge.call(this, q, t, d); };
+}
 
 </script>
 <script>/* js/smp.js */
