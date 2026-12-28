@@ -305,6 +305,13 @@ body.trip #banner{top:34%}
 .godw{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:560px;margin:0 auto}.godw h3{color:#ffe07a;margin:0}.godw p{margin:0}.godp{width:144px;height:108px;background:center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffcf4a88)}
 .godl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:200px;overflow:auto;width:100%}.godi{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;background:#0c1a22;border:2px solid #24414f;color:inherit;font:inherit;cursor:pointer}.godi.on{border-color:#ffcf4a;background:#241c0a}.godi b{font-weight:400;opacity:.7;font-size:14px}
 
+/* the off hand: a slot of its own left of the quick bar, and a row under the figure in the bag */
+#bar .offs{position:absolute;right:calc(100% + 16px);bottom:0;border-color:color-mix(in srgb,var(--me2) 55%,#17394a)}#bar .offs.sel{border-color:var(--me2);box-shadow:0 0 16px color-mix(in srgb,var(--me2) 65%,transparent)}#bar .offs::after{content:'';position:absolute;inset:0;background:rgba(4,10,16,.66);transform:scaleY(var(--cd,0));transform-origin:50% 0;pointer-events:none}#bar .offs u{white-space:nowrap}
+.offr{grid-area:6/1/7/4;display:flex;align-items:center;gap:10px;z-index:1;min-width:0}.offr .slot{flex:none;border-color:color-mix(in srgb,var(--me2) 55%,#17394a)}.offr>div{display:flex;flex-direction:column;min-width:0;line-height:1.2}.offr b{font-weight:600;color:var(--me2)}.offr span{font-size:14px;color:var(--dim)}
+.stage{grid-template-rows:repeat(6,48px)}@media (max-height:640px){.stage{grid-template-rows:repeat(6,40px)}}
+@media (max-width:640px){#bar .offs{right:auto;left:0;bottom:calc(100% + 8px)}}
+.stage .pv{height:calc(100% - 97px)}@media (max-height:640px){.stage .pv{height:calc(100% - 89px)}}
+
 </style>
 <body data-scr="boot">
 <canvas id="cv"></canvas>
@@ -3022,11 +3029,11 @@ Object.assign(Rig.prototype, {
     this.drawBack(e, o, C); e.globalAlpha = a0;
     if (s.dark) { this.skeleton(e, J); e.strokeStyle = C.b; e.lineWidth = w + 1.7; e.stroke(); } else { const hd = r => { e.beginPath(); e.arc(J.head[0], J.head[1], this.hr + r, 0, TAU); e.fill(); }; this.skeleton(e, J); e.strokeStyle = e.fillStyle = C.halo; e.lineWidth = w + 6; e.stroke(); hd(3); this.skeleton(e, J); e.strokeStyle = e.fillStyle = 'rgba(4,10,20,.62)'; e.lineWidth = w + 2.2; e.stroke(); hd(1.2); }
     const near = J.cy >= 0 ? 1 : 2, far = 3 - near, q = n => [J['s' + n], J['e' + n], J['w' + n]], l = n => [J['p' + n], J['k' + n], J['f' + n]]; const held = () => { if (!this.rag) this.drawHeld(e, o); e.globalAlpha = a0; e.lineCap = e.lineJoin = 'round'; };
-    if (far === 1) held(); this.strokeLimb(e, ...q(far), 1, 0, C); this.arm = o.armor; this.drawArmor(e, o, 'padF'); this.strokeLimb(e, ...l(far), 2, 0, C); this.drawArmor(e, o, 'legF');
+    const heldB = () => { if (!o.off || this.rag) return; this.drawOff(e, o); e.globalAlpha = a0; e.lineCap = e.lineJoin = 'round'; }; if (far === 1) held(); else heldB(); this.strokeLimb(e, ...q(far), 1, 0, C); this.arm = o.armor; this.drawArmor(e, o, 'padF'); this.strokeLimb(e, ...l(far), 2, 0, C); this.drawArmor(e, o, 'legF');
     /* body */
     e.lineWidth = w; e.strokeStyle = this.grad || this.colorOf(4, 1, C); e.beginPath(); e.moveTo(J.hip[0], J.hip[1]); e.quadraticCurveTo(J.mid[0], J.mid[1], J.neck[0], J.neck[1]); e.stroke(); if (s.core && !s.dark) { e.strokeStyle = C.core; e.lineWidth = w * .38; e.stroke(); if (!o.armor || !o.armor.chest) { const x = lerp(J.hip[0], J.neck[0], .66), y = lerp(J.hip[1], J.neck[1], .66), z = (w * .56 + Math.sin(this.t * 3.2) * .22) ; e.fillStyle = C.b; e.beginPath(); e.arc(x, y, z, 0, TAU); e.fill(); e.fillStyle = '#ffffff'; e.beginPath(); e.arc(x, y, z * .45, 0, TAU); e.fill(); } }
     this.strokeLimb(e, ...l(near), 6, 1, C); this.drawArmor(e, o, 'legN'); this.drawArmor(e, o, 'chest'); this.drawHead(e, o, C); if (s.hat === 1 || s.hat === 15) for (const c of this.hc) this.ribbon(e, c, s.hat === 15 ? 2.8 * this.k : 1.3 * this.k, s.hat === 15 ? .7 : 1.1 * this.k, C.b, C.c2core);
-    if (near === 1) held(); this.strokeLimb(e, ...q(near), 7, 1, C); this.drawArmor(e, o, 'pad'); this.drawArc(e); e.globalAlpha = 1;
+    if (near === 1) held(); else heldB(); this.strokeLimb(e, ...q(near), 7, 1, C); this.drawArmor(e, o, 'pad'); this.drawArc(e); e.globalAlpha = 1;
   },
   /* he is drawn into the world like a neon sign being bent: one line, from foot to fingertip */
   drawReveal(e, C) { if (this.grey) { e.strokeStyle = e.fillStyle = '#4d5f70'; e.lineWidth = this.lw; this.skeleton(e, this.J); e.stroke(); e.beginPath(); e.arc(this.J.head[0], this.J.head[1], this.hr, 0, TAU); e.fill(); if (this.reveal <= 0) return; }
@@ -3451,12 +3458,12 @@ const Drops = {
   /* ---- what you lose when you die: all of it but your pickaxes and axes, in a heap that stays until you pick it up. Nothing burns it or crowds it out ---- */
   scatter(p) {
     const q = ++this.heap; let n = 0; const put = (k, c, a, b, w) => { if (ITEM[k] && c > 0 && Net.toss(k, c, p.x + rnd(-5, 5), p.y - rnd(8, 22), { vx: rnd(-150, 150), vy: rnd(-230, -70), wait: 1.2, life: this.STAY, lost: q, at: [a, b], w })) n++; };
-    p.inv.forEach((s, i) => { if (s && !KEEPS(s.k)) put(s.k, s.n, 'inv', i, s.w); }); for (const k in p.gear) if (p.gear[k]) put(p.gear[k], 1, 'gear', k); p.acc.forEach((k, i) => { if (k) put(k, 1, 'acc', i); }); const D = Civ.D, c = Math.floor(D && D.cash || 0); if (c > 0) { put('cash', c, 'cash', 0); D.cash = 0; D.made = Math.max(0, (D.made || 0) - c); }
-    p.inv.forEach((s, i) => { if (!s || !KEEPS(s.k)) p.inv[i] = null; }); for (const k in p.gear) p.gear[k] = null; p.acc.fill(null); p.refresh(); UI.dirty = 1; return n;
+    p.inv.forEach((s, i) => { if (s && !KEEPS(s.k)) put(s.k, s.n, 'inv', i, s.w); }); for (const k in p.gear) if (p.gear[k]) put(p.gear[k], 1, 'gear', k); p.acc.forEach((k, i) => { if (k) put(k, 1, 'acc', i); }); if (p.inv.off) put(p.inv.off.k, p.inv.off.n, 'off', 0, p.inv.off.w); const D = Civ.D, c = Math.floor(D && D.cash || 0); if (c > 0) { put('cash', c, 'cash', 0); D.cash = 0; D.made = Math.max(0, (D.made || 0) - c); }
+    p.inv.forEach((s, i) => { if (!s || !KEEPS(s.k)) p.inv[i] = null; }); for (const k in p.gear) p.gear[k] = null; p.acc.fill(null); p.inv.off = null; p.refresh(); UI.dirty = 1; return n;
   },
   /* it goes back to where you carried it, if that place is still free */
-  free(p, d) { const [a, b] = d.at; return a === 'cash' ? false : a === 'gear' ? !p.gear[b] : a === 'acc' ? !p.acc[b] : !p.inv[b]; },
-  regain(p, d) { const [a, b] = d.at; if (a === 'gear') p.gear[b] = d.k; else if (a === 'acc') p.acc[b] = d.k; else p.inv[b] = SL(d.k, d.n, d.w); p.refresh(); Game.got(d.k, d.n, d); if (d.id) Net.taken(d.id); },
+  free(p, d) { const [a, b] = d.at; return a === 'cash' ? false : a === 'gear' ? !p.gear[b] : a === 'off' ? !p.inv.off : a === 'acc' ? !p.acc[b] : !p.inv[b]; },
+  regain(p, d) { const [a, b] = d.at; if (a === 'gear') p.gear[b] = d.k; else if (a === 'acc') p.acc[b] = d.k; else if (a === 'off') p.inv.off = SL(d.k, d.n, d.w); else p.inv[b] = SL(d.k, d.n, d.w); p.refresh(); Game.got(d.k, d.n, d); if (d.id) Net.taken(d.id); },
   piles() { const M = new Map(); for (const d of this.a) if (d.lost) { let g = M.get(d.lost); if (!g) M.set(d.lost, g = { id: d.lost, x: 0, y: 0, n: 0 }); g.x += d.x; g.y += d.y; g.n++; } for (const g of M.values()) { g.x /= g.n; g.y /= g.n; } return [...M.values()]; },
   pack() { return this.a.filter(d => d.lost).map(d => [d.k, d.n, Math.round(d.x), Math.round(d.y), +d.t.toFixed(1), d.at[0], d.at[1], d.lost, d.id || 0, d.w || 0]); },
   unpack(L) { for (const q of Array.isArray(L) ? L : []) if (Array.isArray(q) && ITEM[q[0]] && q[4] < this.STAY) { const d = this.add(q[0], q[1], q[2], q[3], { vx: 0, vy: 0, t: q[4], wait: .5, life: this.STAY, lost: q[7], at: [q[5], q[6]], w: q[9] || 0 }); if (d && q[8]) d.id = q[8]; this.heap = Math.max(this.heap, q[7]); } },
@@ -11059,7 +11066,7 @@ const Verse = {
   seedAt(w, i) { const r = Rng(ihash(i, 88, w.s)), s = r.chance(.5) ? 1 : -1, a = this.spot(w, i); for (let d = r.int(240, 330); d < 900; d += 5) { const x = a + d * s, h = w.surf(x); if (h < SEA - 2 && Math.abs(w.surf(x + 4) - h) < 5) return [x * T, (h - 6) * T]; } return [(a + 300 * s) * T, (w.surf(a + 300 * s) - 8) * T]; },
   can(P) { const p = Game.me; if (p.dead || this.seq) return 'Not now.'; if (Game.boss || Bosses.seq) return 'Finish the fight first.'; if (!this.open(P)) return `Opens at the ${VSTAGE[P.t].n} stage.`; if (P.t < 4 && !Ship.done && !this.all) return 'Your ship is not finished.'; return ''; },
   jump(P) { const p = Game.me, w = Game.world, i = P ? P.i : 0; if (P && this.can(P)) return Game.say(this.can(P)); if (!P && (p.dead || this.seq || Bosses.seq)) return; UI.close(true); if (p.ride) { if (Pets.on) Pets.off(1); else if (Car.on) Car.leave(1); else Ship.leave(1); } p.ride = false; const c = P ? P.c : '#8dffb0', from = this.here; Snd.ui('charge'); Snd.at('roar', p.x, p.y); R.shockwave(p.x, p.y - 14, 12); Cam.shake(.8); FX.ring(p.x, p.y - 16, c, 160, .8, 6); p.iv = 5; if (!P && !from) return;
-    this.play({ k: 'warp', c, len: 2.3, at: 1.35, go: () => { if (Game.mode !== 'play' || Game.me !== p) return; let X, Y; if (P) { const x = this.spot(w, i); X = x * T; Y = w.surf(x) * T - 60; } else { const s = Game.rec.spawn || Game.spawn; X = s[0]; Y = s[1] - 30; } p.ride = false; p.free = false; p.x = p.px = X; p.y = p.py = Y; p.vx = 0; p.vy = 20; p.top = Y; p.hk = null; p.act = null; p.go('air'); p.iv = 4; if (Ship.done) { Ship.x = Ship.px = X + 90; Ship.y = Ship.py = Y - 40; Ship.vx = Ship.vy = 0; Ship.keep(); } Cam.snap(p.x, p.y - 20); this.look(p); this.D.at = i; Space.g0 = undefined; for (const m of Pets.a) if (m.pet.st !== 'stay') { m.x = m.px = X - 30; m.y = m.py = Y; if (m.L) for (const f of m.L.f) f.x = null; } if (P) { Game.ev('jump'); const S = this.D.v || (this.D.v = {}); if (!S[i]) S[i] = Game.world.day; Game.best('places', Object.keys(S).length); if (P.t === 4) Game.ev('rift'); } Game.save(); } , done: () => { if (P) UI.banner(P.n, P.d); else UI.banner('Home', 'It smells the way you left it.'); } });
+    this.play({ k: 'warp', c, len: 2.3, at: 1.35, go: () => { if (Game.mode !== 'play' || Game.me !== p) return; let X, Y; if (P) { const x = this.spot(w, i); X = x * T; Y = w.surf(x) * T - 60; } else { const s = Game.rec.spawn || Game.spawn; X = s[0]; Y = s[1] - 30; } p.ride = false; p.free = false; p.x = p.px = X; p.y = p.py = Y; p.vx = 0; p.vy = 20; p.top = Y; p.hk = null; p.act = null; p.go('air'); p.iv = 4; if (Ship.done) { Ship.x = Ship.px = X + 90; Ship.y = Ship.py = Y - 40; Ship.vx = Ship.vy = 0; Ship.keep(); } Cam.snap(p.x, p.y - 20); this.look(p); this.D.at = i; Space.g0 = undefined; for (const m of Pets.a) if (m.pet.st !== 'stay') { m.x = m.px = X - 30; m.y = m.py = Y; if (m.L) for (const f of m.L.f) f.x = null; } if (P) { Game.ev('starjump'); const S = this.D.v || (this.D.v = {}); if (!S[i]) S[i] = Game.world.day; Game.best('places', Object.keys(S).length); if (P.t === 4) Game.ev('rift'); } Game.save(); } , done: () => { if (P) UI.banner(P.n, P.d); else UI.banner('Home', 'It smells the way you left it.'); } });
   },
   look(p) { const i = this.idx(p.x / T); this.here = VPL[i] || null; this.seed = i && !this.D.f[i] ? this.seedAt(Game.world, i) : null; },
   take() { const P = this.here, p = Game.me, [x, y] = this.seed; this.D.f[P.i] = Game.world.day; this.seed = null; FX.beam(x, y + 60, x, y - 700, P.c, 20, 1.6); FX.boom(x, y, P.c, 90); for (let i = 0; i < 3; i++) FX.ring(x, y, i & 1 ? '#ffffff' : P.c, 80 + i * 50, .7 + i * .2, 5); R.shockwave(x, y, 10); Cam.shake(.6); Snd.ui('award'); Snd.at('power', x, y); UI.banner(`Seed of ${P.n}`, 'It is warm, and it hums. One more for the journey.'); Game.ev('seed' + P.t); Game.ev('seeds'); Cash.add(4000 * (P.t - 1)); this.check(); Game.save(); },
@@ -11132,7 +11139,7 @@ UI.W.journey = function (B, sel) {
   UI.keys = function () { uk.call(this); if (!this.typing && Game.mode === 'play' && (!this.win || this.win === 'journey') && In.hit('journey')) this.toggle('journey'); }; UI.hud = function (dt) { hd.call(this, dt); if (Game.me) Verse.hud(); };
   UI.W.pause = function (B) { pz.call(this, B); const m = B.querySelector('.menu'); if (m) m.insertBefore(this.btn('Journey', 'btn', () => this.open('journey')), m.children[2] || null); }; UI.W.map = function (B) { mp.call(this, B); const r = el('div', 'rowb'); r.append(this.btn('Journey: planet to multiverse', 'btn', () => this.open('journey'))); B.append(r); };
 }
-ACH.splice(ACH.length - 1, 0, ['stage1', 'Bigger than home', 'Reach the Solar System stage.', 'stage', 1], ['stage4', 'Multiverse', 'Reach the last stage of the journey.', 'stage', 4], ['jump', 'Another sun', 'Jump to another star system.', 'jump', 1], ['places', 'Everywhere at once', 'Visit all 12 places of the journey.', 'places', 12], ['mirrorw', 'Self-improvement', 'Beat yourself in the Mirrorverse.', 'mirror', 1], ['everywhere', 'At home everywhere', 'Finish the journey.', 'everywhere', 1]);
+ACH.splice(ACH.length - 1, 0, ['stage1', 'Bigger than home', 'Reach the Solar System stage.', 'stage', 1], ['stage4', 'Multiverse', 'Reach the last stage of the journey.', 'stage', 4], ['jump', 'Another sun', 'Jump to another star system.', 'starjump', 1], ['places', 'Everywhere at once', 'Visit all 12 places of the journey.', 'places', 12], ['mirrorw', 'Self-improvement', 'Beat yourself in the Mirrorverse.', 'mirror', 1], ['everywhere', 'At home everywhere', 'Finish the journey.', 'everywhere', 1]);
 Object.assign(TINFO, { stage1: ['space', 1, 'badge_galaxy'], stage4: ['space', 4, 'crown_multi'], jump: ['space', 2, 'badge_galaxy'], places: ['space', 4, 'badge_verse'], mirrorw: ['fight', 3, 'badge_verse'], everywhere: ['space', 4, 'crown_multi'] });
 
 </script>
@@ -11752,7 +11759,7 @@ const Smoke = {
   id.drawHeld = function (e, o) { const it = o.item, g = armGrip(it); if (!g) return dh.call(this, e, o); if (this.discs) return; GRIPS.arm = GRIPS[g]; dh.call(this, e, o); };
   id.draw = function (e, o) {
     dr.call(this, e, o); const it = o.item, g = armGrip(it); if (!g || o.noItem || this.rag || this.reveal < 1) return; const J = this.J, S = this.S, k = this.k, al = o.alpha === undefined ? 1 : o.alpha;
-    if (g === 'dagger') { const c = litSprite(it, it.glow ? Math.max(.85, o.lit) : o.lit), n = c.width, left = J.cy < 0, a = Math.atan2(J.w2[1] - J.e2[1], J.w2[0] - J.e2[0]) + (left ? .55 : -.55); e.save(); e.globalAlpha = al; e.translate(J.w2[0], J.w2[1]); e.imageSmoothingEnabled = false; e.rotate(a + (left ? -Math.PI / 4 : Math.PI / 4)); e.scale(k * .92, (left ? -k : k) * .92); e.drawImage(c, -n * .2, -n * .8); e.restore(); }
+    if (g === 'dagger') { if (o.off) return; const c = litSprite(it, it.glow ? Math.max(.85, o.lit) : o.lit), n = c.width, left = J.cy < 0, a = Math.atan2(J.w2[1] - J.e2[1], J.w2[0] - J.e2[0]) + (left ? .55 : -.55); e.save(); e.globalAlpha = al; e.translate(J.w2[0], J.w2[1]); e.imageSmoothingEnabled = false; e.rotate(a + (left ? -Math.PI / 4 : Math.PI / 4)); e.scale(k * .92, (left ? -k : k) * .92); e.drawImage(c, -n * .2, -n * .8); e.restore(); }
     else if (g === 'whip') { /* a lash that rolls out and snaps back */
       const A = S.act, on = A && (A.k === 'thrust' || A.k === 'spin'), p = on ? A.p : 0, u = on ? Math.sin(clamp((p - .1) / (A.k === 'spin' ? .85 : .62), 0, 1) * Math.PI) : 0, L = lerp(16, it.range + 4, Math.sqrt(u)), a = J.wa, x0 = J.w1[0] + Math.cos(a) * 7, y0 = J.w1[1] + Math.sin(a) * 7, n = 15, P0 = []; const f = J.cy < 0 ? -1 : 1, lag = A && A.k === 'spin' ? -1.1 * f : 0;
       for (let i = 0; i <= n; i++) { const t = i / n, q = a + lag * t, w = Math.sin(t * 8 - p * 22) * (1 - u) * 6 * t + Math.sin(t * Math.PI) * 5 * u * -f, dx = Math.cos(q) * L * t, dy = Math.sin(q) * L * t; P0.push([lerp(x0 + f * t * 5 + Math.sin(this.t * 2 + t * 4) * t * 1.6, x0 + dx - Math.sin(q) * w, Math.min(1, u * 2.5)), lerp(y0 + Math.sin(t * 2.2) * 13, y0 + dy + Math.cos(q) * w, Math.min(1, u * 2.5))]); }
@@ -14433,7 +14440,7 @@ const Pad = {
   lost() { this.idx = null; this.gp = null; this.on.fill(false); this.held = {}; this.lx = this.ly = this.rx = this.ry = this.lt = this.rt = 0; this.setLive(false); UI.toast('The controller is gone. Check its battery or cable.', '#ff9a8a'); if (Game.mode === 'play' && !UI.win && Net.solo()) UI.open('pause'); if (this.page) this.page(); },
   /* ----- playing ----- */
   play() {
-    this.build = !!(Planner.on || Draft.on); if (this.ed[9]) In.hits.Escape = true; if (this.hit('prev')) In.wheel = -1; if (this.hit('next')) In.wheel = 1; if (this.hit('sprint')) this.run = this.run ? 0 : 1; this.still = Math.abs(this.lx) > .38 ? 0 : this.still + this.dt; if (this.still > .3) this.run = 0; if (this.build) { const s = 760 * this.dt, m = Math.hypot(this.rx, this.ry); this.mx = clamp(this.mx + this.rx * m * s, 6, innerWidth - 6); this.my = clamp(this.my + this.ry * m * s, 6, innerHeight - 6); } else if (this.hit('copy')) { const p = Game.me, [sx, sy] = p.shoulder(), a = this.aimT > 0 ? [this.ax, this.ay] : [p.face * 18, 14]; In.mx = (sx + a[0] - Cam.wx(0)) / (Cam.wx(1) - Cam.wx(0)); In.my = (sy + a[1] - Cam.wy(0)) / (Cam.wy(1) - Cam.wy(0)); In.mhit[1] = true; }
+    this.build = !!(Planner.on || Draft.on); if (this.ed[9] && this.code[9] === '9') In.hits.Escape = true; if (this.hit('prev')) In.wheel = -1; if (this.hit('next')) In.wheel = 1; if (this.hit('sprint')) this.run = this.run ? 0 : 1; this.still = Math.abs(this.lx) > .38 ? 0 : this.still + this.dt; if (this.still > .3) this.run = 0; if (this.build) { const s = 760 * this.dt, m = Math.hypot(this.rx, this.ry); this.mx = clamp(this.mx + this.rx * m * s, 6, innerWidth - 6); this.my = clamp(this.my + this.ry * m * s, 6, innerHeight - 6); } else if (this.hit('copy')) { const p = Game.me, [sx, sy] = p.shoulder(), a = this.aimT > 0 ? [this.ax, this.ay] : [p.face * 18, 14]; In.mx = (sx + a[0] - Cam.wx(0)) / (Cam.wx(1) - Cam.wx(0)); In.my = (sy + a[1] - Cam.wy(0)) / (Cam.wy(1) - Cam.wy(0)); In.mhit[1] = true; }
   },
   tiles(it) { return !!it && it.kind !== 'gun' && !!(it.block || it.wall || it.plants || it.pours || it.kind === 'tool'); },
   read(I, p, now) {
@@ -14501,6 +14508,95 @@ const Pad = {
     const set = (id, n, c) => { wait = null; if (!c) { draw(); return say(HELLO); } const o = PADS.find(q => PB[q[0]] === c && q[0] !== id); if (o) PB[o[0]] = PB[id]; PB[id] = c; Store.set('pads', Object.assign({}, PB)); Snd.ui('craft'); draw(); say(`${n} is now on ${Pad.btn(c)}.` + (o ? ` "${o[1]}" moved to ${Pad.btn(PB[o[0]])}.` : ''), '#8ff0a4'); };
     const l = el('label', 'ck'), i = el('input'); i.type = 'checkbox'; i.checked = !!Settings.rumble; i.onchange = () => { Settings.rumble = i.checked ? 1 : 0; saveSettings(); if (i.checked) Pad.rumble(.5); }; l.append(i, el('span', '', 'Rumble')); const ft = el('div', 'rowb'); ft.append(info, l, this.btn('Reset all buttons', 'btn sm', () => { wait = Pad.ask = null; Store.set('pads', {}); loadPads(); draw(); say('All buttons are back to how they came.', '#8ff0a4'); })); const tp = el('div', 'ptop'); tp.append(pic, el('div', 'pinf')); tp.lastChild.append(st, el('p', 'hint', 'Hold the left trigger for a second set of buttons. When you hold a block or a tool, the right stick moves a small cross. With a weapon it only sets the direction, and without it you aim at the nearest enemy.')); B.append(tp, ft, list); draw(); say(HELLO); Pad.page = draw;
   };
+}
+
+</script>
+<script>/* js/off.js */
+'use strict';
+/* The off hand. One more place to carry a weapon or a potion: it hangs in the other hand, one key uses it, and each hand has
+   its own wait after a blow. While it works, the slot is called 'off' instead of a number, so p.inv[p.sel] is always what
+   is being used and everything that swings, shoots, drinks or throws works from there too. */
+BIND_INFO.push(['off', 'Use off hand', ['Tab'], 1]); loadBinds();
+PADS.push(['off', 'Use off hand', 'L10', 1]); loadPads(); if (PB.copy === PB.off) PB.copy = 'L9';
+const Off = {
+  K: ['cdHit', 'cdFull', 'cdUse', 'combo', 'comboT', 'ready', 'bufA'],
+  ok(k) { const it = ITEM[k]; return !!it && (['melee', 'gun', 'potion'].includes(it.kind) || !!it.bomb || !!it.knife); },
+  /* things that need both hands leave no room for a second one */
+  one: it => !it || !(it.shield || it.style === 'punch' || armGrip(it) === 'whip'),
+  shown(m, o) { return o && this.one(m) && this.one(o) ? o : null; },
+  flip(p) { const h = p.hb; for (const k of this.K) { const v = p[k]; p[k] = h[k]; h[k] = v; } },
+  go(p) { this.flip(p); p.mSel = p.sel; p.sel = 'off'; p.mine = null; p.refresh(); UI.dirty = 1; },
+  back(p) { this.flip(p); p.sel = p.mSel || 0; p.aimT = Math.min(p.aimT, .05); p.refresh(); UI.dirty = 1; },
+  /* run something that means the hand you picked on the quick bar */
+  main(p, f) { if (!p || p.sel !== 'off') return f(); p.sel = p.mSel || 0; try { return f(); } finally { p.mSel = typeof p.sel === 'number' && p.sel >= 0 ? p.sel : 0; p.sel = 'off'; p.refresh(); } },
+  /* nothing there yet: the key puts what you hold into it */
+  take(p) {
+    const i = p.sel, s = p.inv[i], n = bindName('off'); if (!s || !this.ok(s.k)) return Game.say(`Your off hand is empty. Hold a weapon or a potion and press ${n} to put it there.`);
+    p.inv.off = s; p.inv[i] = null; p.refresh(); UI.dirty = 1; Snd.ui('equip'); FX.ring(p.x, p.y - 16, p.rig.sk.c2, 24, .3, 2); Game.say(`${ITEM[s.k].name} is in your off hand now. Press ${n} to use it.`);
+  },
+  tick(p, I, run) {
+    const h = p.hb || (p.hb = { cdHit: 0, cdFull: 1, cdUse: 0, combo: 0, comboT: 0, ready: 0, bufA: 0 }); for (const k of ['cdHit', 'cdUse', 'comboT', 'ready', 'bufA']) h[k] = Math.max(0, h[k] - DT); p.offB = Math.max(0, (p.offB || 0) - DT);
+    const s = p.inv.off, it = s && ITEM[s.k], can = !p.dead && !p.ride && !UI.block() && !Planner.on && !Draft.on; if (I.offHit && can) { if (it) p.offB = .3; else if (p.sel !== 'off') this.take(p); }
+    const A = p.act, busy = !!((A && !(A.p > .82 && A.k !== 'eat')) || p.chg || p.cut), once = !!it && (it.kind === 'potion' || !!it.bomb), hold = !!I.off && !once, want = hold || p.offB > 0, other = I.fire || I.fireHit || I.alt || I.altHit, rest = p.cdHit > 0 || p.cdUse > 0, free = h.cdHit <= 0 && h.cdUse <= 0;
+    if (p.sel === 'off') { if (!busy && (!it || !can || (want ? other && free && rest : other || p.aimT < .35))) this.back(p); }
+    else if (it && can && !busy && want && free && p.st !== 'roll' && p.st !== 'climb' && (p.offB > 0 || !I.fire || rest)) this.go(p);
+    if (p.sel !== 'off') return run(); const f = I.fire, q = I.fireHit, cd = p.cdHit; I.fire = want; I.fireHit = p.offB > 0; try { run(); } finally { I.fire = f; I.fireHit = q; } if (!busy && !(it && it.kind === 'melee' && cd > 0)) p.offB = 0;
+  },
+  /* the slot the mouse is on, while the bag is open */
+  hover() { return UI.win === 'inv' ? UI.slots.find(s => !s.hud && s.kind !== 'off' && s.e.isConnected && s.e.matches(':hover')) : null; },
+  fromBag(s) { const p = Game.me, v = UI.get(s); if (!v) return; if (!this.ok(v.k)) return UI.toast('Only weapons and potions fit in your off hand.', '#ffb35a'); const o = p.inv.off || null; UI.put(s, o); p.inv.off = SL(v.k, v.n, v.w); p.refresh(); UI.tip(null); UI.dirty = 1; Snd.ui('equip'); },
+};
+{
+  const P = Player.prototype, id = Rig.prototype, tk = P.tick, rf = P.refresh, an = Actor.prototype.animate, lo = Actor.prototype.look, up = id.update, ac = id.action, mz = id.muzzle, rd = Ctl.read, us = Ctl.used, cl = Ctl.clear;
+  Ctl.off = Ctl.offHit = false; Ctl.read = function (p, now) { rd.call(this, p, now); this.off = In.is('off') || (Pad.live && Pad.is('off')); if (In.hit('off') || (Pad.live && Pad.hit('off'))) this.offHit = true; }; Ctl.used = function () { us.call(this); this.offHit = false; }; Ctl.clear = function () { cl.call(this); this.off = this.offHit = false; };
+  P.tick = function (I) { if (this !== Game.me) return tk.call(this, I); let r; Off.tick(this, I, () => { r = tk.call(this, I); }); return r; };
+  P.refresh = function () { rf.call(this); const s = this.inv.off, m = this.sel === 'off' ? this.inv[this.mSel || 0] : this.inv[this.sel]; this.off = s && ITEM[s.k] || null; this.offOn = this.sel === 'off'; this.mainIt = m && ITEM[m.k] || null; };
+
+  /* ----- two hands on one figure ----- */
+  Actor.prototype.animate = function (a, dt) { const R0 = this.rig, on = !!this.offOn, m = this.off ? this.mainIt : null; R0.offIt = this.off ? Off.shown(m, this.off) : null; R0.offMain = m; R0.offOn = on; an.call(this, a, dt); };
+  Actor.prototype.look = function () { const o = lo.call(this), r = this.rig; o.off = r.offIt || null; o.offMuz = 0; if (o.off) { o.item = r.offMain; if (r.offOn) { o.offMuz = o.muzzle; o.muzzle = 0; } } return o; };
+  /* how the hand that is not busy carries its thing */
+  id.action = function (T0, S) {
+    ac.call(this, T0, S); if (!this.offIt) return; this.wantTwo = 0; if (S.act || S.emote || !['ground', 'air', 'fly', 'zero'].includes(S.st)) return; const c = carry(this.offOn ? this.offMain : this.offIt), w = S.st === 'ground' ? .8 : .45;
+    const to = (a, e) => { T0[A2] = lerp(T0[A2], a, w); T0[E2] = lerp(T0[E2], e, w); }, sw = T0[A2] * .22; if (c === 'gun') to(.12 + sw, .95); else if (c === 'item') to(.42 + sw, 1.2); else if (c === 'big') to(.5 + sw, 1.6);
+  };
+  /* which way it points there: a blade trails low behind him, a gun looks at the ground in front, a big one rests on the shoulder */
+  id.idleAng = function (it) { const P0 = this.P, c = carry(it), l = c === 'gun' ? .78 + P0[E2] * .1 : c === 'big' ? -2.2 + P0[LN] * .5 : c === 'one' ? 2.62 - P0[A2] * .3 : 0, cy = this.J.cy; return Math.atan2(Math.sin(l), Math.cos(l) * (Math.abs(cy) < .35 ? .35 * (cy < 0 ? -1 : 1) : cy)) + (this.rotS || 0); };
+  /* the pose is made for the working arm; when the off hand works, the two arms trade places, quickly but never in one frame */
+  id.update = function (S, dt) {
+    up.call(this, S, dt); if (this.rag || !this.offIt) { this.offU = 0; return; } let u = this.offU = damp(this.offU || 0, this.offOn ? 1 : 0, 30, Math.min(dt, .05)); if (u < .003) u = this.offU = 0; const J = this.J, a = J.wa, b0 = this.idleAng(this.offIt); J.wb = b0; if (!u) return;
+    const x = (o, s) => [o[0] - s[0], o[1] - s[1]], ea = x(J.e1, J.s1), wa = x(J.w1, J.s1), eb = x(J.e2, J.s2), wb = x(J.w2, J.s2), m = (o, s, p, q) => { o[0] = s[0] + lerp(p[0], q[0], u); o[1] = s[1] + lerp(p[1], q[1], u); }; m(J.e1, J.s1, ea, eb); m(J.w1, J.s1, wa, wb); m(J.e2, J.s2, eb, ea); m(J.w2, J.s2, wb, wa);
+    J.wb = b0 + angDiff(b0, a) * u; J.wa = a + angDiff(a, this.idleAng(this.offMain)) * u;
+  };
+  /* everything that draws a thing in the first hand draws it in the second one, with the hands swapped for a moment */
+  id.drawOff = function (e, o) { const J = this.J, q = this.offO || (this.offO = {}), d = this.discs; Object.assign(q, o); q.item = o.off; q.muzzle = o.offMuz; q.off = null; const w = J.w1, k = J.e1, a = J.wa; J.w1 = J.w2; J.e1 = J.e2; J.wa = J.wb === undefined ? a : J.wb; this.discs = false; try { this.drawHeld(e, q); } finally { J.w1 = w; J.e1 = k; J.wa = a; this.discs = d; } };
+  id.muzzle = function () { if (!this.offIt || !this.offOn) return mz.call(this); const J = this.J, w = J.w1, a = J.wa; J.w1 = J.w2; J.wa = J.wb === undefined ? a : J.wb; const r = mz.call(this); J.w1 = w; J.wa = a; return r; };
+
+  /* ----- saving, friends ----- */
+  const pk = Game.packPlayer, un = Game.unpackPlayer, mi = Net.mine, po = Net.pose;
+  Game.packPlayer = function () { const p = this.me, o = Off.main(p, () => pk.call(this)), s = p.inv.off; if (s) o.off = { k: s.k, n: s.n, w: s.w }; return o; };
+  Game.unpackPlayer = function (p, s) { un.call(this, p, s); if (typeof p.sel !== 'number' || !(p.sel >= 0)) p.sel = 0; const q = s.off; p.inv.off = q && ITEM[q.k] && Off.ok(q.k) ? SL(q.k, q.n, q.w) : null; p.refresh(); };
+  Net.mine = function () { const a = mi.call(this), p = Game.me; while (a.length < 28) a.push(0); if (p.off && !p.noHold) a[28] = [p.off.key, p.offOn ? 1 : 0, p.mainIt ? p.mainIt.key : 0]; return a; };
+  Net.pose = function (q, s, now) { po.call(this, q, s, now); const A = q.A, o = Array.isArray(s[28]) ? s[28] : null, it = o && ownOf(ITEM, o[0]); A.off = it && Off.ok(o[0]) ? it : null; A.offOn = !!(A.off && o[1]); A.mainIt = A.off ? ownOf(ITEM, o[2]) || null : null; };
+
+  /* ----- the slot ----- */
+  const ini = UI.init, ge = UI.get, pu = UI.put, fi = UI.fits, ck = UI.click, se = UI.select, ke = UI.keys, pa = UI.paint, hu = UI.hud, wi = UI.W.inv, pv = UI.preview;
+  UI.init = function () { const r = ini.apply(this, arguments), s = this.slot('off', 'off', true); s.e.classList.add('offs'); s.e.title = 'Off hand'; s.e.append(this.offKey = el('u', '', '')); $('bar').append(s.e); this.offS = s; addEventListener('keydown', e => { if (Binds.off.includes(e.code) && Off.hover()) e.preventDefault(); }, true); return r; };
+  UI.get = function (s) { if (s.kind !== 'off') return ge.call(this, s); const p = Game.me; return p && p.inv && p.inv.off || null; };
+  UI.put = function (s, v) { if (s.kind !== 'off') return pu.call(this, s, v); const p = Game.me; p.inv.off = v || null; p.refresh(); this.dirty = 1; };
+  UI.fits = function (s, v) { return s.kind === 'off' ? Off.ok(v.k) : fi.call(this, s, v); };
+  UI.click = function (s, b, shift, ...a) {
+    if (s.kind === 'off') { const v = this.get(s), p = Game.me; if (shift && v) { this.tip(null); const l = Bag.add(p.inv, v.k, v.n, 0, 50, v.w); this.put(s, l ? SL(v.k, l, v.w) : null); Snd.ui('hover'); return; } if (this.cur && !Off.ok(this.cur.k)) this.toast('Only weapons and potions fit in your off hand.', '#ffb35a'); }
+    return ck.call(this, s, b, shift, ...a);
+  };
+  UI.select = function (i) { if (typeof i !== 'number' || i !== i) return; return Off.main(Game.me, () => se.call(this, i)); };
+  UI.keys = function () { if (!this.typing && this.win === 'inv' && In.hit('off')) { const s = Off.hover(); if (s && !this.cur) { Off.fromBag(s); return; } } return Off.main(Game.me, () => ke.call(this)); };
+  UI.paint = function () { const p = Game.me; if (!p || !p.inv) return; Off.main(p, () => pa.call(this)); const s = this.offS; if (!s) return; s.e.classList.toggle('sel', p.sel === 'off'); let k = In.pad ? '' : bindName('off') || ''; if (k.length > 6) k = ''; if (this.offKey.textContent !== k) this.offKey.textContent = k; if (!p.inv.off) s.e.setAttribute('aria-label', 'Off hand, empty'); };
+  UI.hud = function (dt) { hu.call(this, dt); const p = Game.me, h = p.hb; if (!h || !this.offS) return; const c = (a, b) => a > 0 ? Math.ceil(a / b * 24) / 24 : 0, on = p.sel === 'off', x = on ? c(p.cdHit, p.cdFull) : c(h.cdHit, h.cdFull); if (x !== this.cdO) { this.cdO = x; this.offS.e.style.setProperty('--cd', x); } if (on) { const y = c(h.cdHit, h.cdFull); if (y !== this.cdK) { this.cdK = y; $('bar').style.setProperty('--cd', y); } } };
+  UI.W.inv = function (B, ...a) {
+    const r = wi.call(this, B, ...a), st = B.querySelector('.stage'); if (!st) return r; const q = this.slot('off', 'off'), g = el('s', 'gh'), d = el('div', 'offr'), t = el('div'); g.style.backgroundImage = this.icon('sword_cuprel'); q.e.prepend(g); q.e.title = 'Off hand'; t.append(el('b', '', 'Off hand'), el('span', '', `Weapon or potion. ${bindName('off')} uses it.`)); d.append(q.e, t); st.append(d); return r;
+  };
+  UI.preview = function (dt) { const P0 = this.prev, m = Game.me; if (P0 && P0.a) { P0.a.off = m.off; P0.a.mainIt = m.mainIt; P0.a.offOn = false; const i = m.item; if (m.offOn) m.item = m.mainIt; try { return pv.call(this, dt); } finally { m.item = i; } } return pv.call(this, dt); };
 }
 
 </script>
