@@ -300,6 +300,10 @@ body.trip #banner{top:34%}
 
 .tvl{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;margin:12px 0}.tvl .btn{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;min-height:56px}.tvn{display:flex;flex-direction:column;line-height:1.15}.tvn small{font-size:15px;opacity:.75}.tvl em{font-style:normal;color:#8ff0a4}
 .reclist .lkh{padding:16px 4px 4px;margin:0;white-space:nowrap;overflow:hidden;color:#ffcf5a}
+.godb{display:flex;align-items:center;gap:6px;border-color:#b98a2a;color:#ffe07a}.godb i,.godi i{width:24px;height:24px;flex:none;background:center/contain no-repeat;image-rendering:pixelated}
+.godt h3{color:#ffe07a}.godg .slot{border-color:#8a6a2a;background:#1a1608}.godf{align-items:center;flex-wrap:wrap}.godf .hint{margin:0;flex:1 1 200px}
+.godw{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;max-width:560px;margin:0 auto}.godw h3{color:#ffe07a;margin:0}.godw p{margin:0}.godp{width:144px;height:108px;background:center/contain no-repeat;image-rendering:pixelated;filter:drop-shadow(0 0 18px #ffcf4a88)}
+.godl{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:200px;overflow:auto;width:100%}.godi{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;background:#0c1a22;border:2px solid #24414f;color:inherit;font:inherit;cursor:pointer}.godi.on{border-color:#ffcf4a;background:#241c0a}.godi b{font-weight:400;opacity:.7;font-size:14px}
 
 </style>
 <body data-scr="boot">
@@ -5372,7 +5376,7 @@ const Net = {
   recOf(D) { const G = Store.get('g_' + D.id, {}), ok = SHARDS.map(s => s[0]); return Object.assign({}, G, { id: 'g_' + D.id, name: String(D.name || '').slice(0, 24), seed: num(D.seed, 0, 4294967295) >>> 0, gen: D.gen >= 3 ? 3 : D.gen === 2 ? 2 : 1, sea: Array.isArray(D.sea) ? [num(D.sea[0], 0, 1e6, 0) | 0, num(D.sea[1], 0, 1e6, 0) | 0] : undefined, mode: D.mode === 'creative' ? 'creative' : 'survival', diff: ['peaceful', 'easy', 'normal', 'hard', 'stickman'].includes(D.diff) ? D.diff : 'normal', time: num(D.time, 0, 24, 8), day: num(D.day, 1, 1e6, 1) | 0, won: D.won ? hexOk(D.won) : 0, nadv: (Array.isArray(D.nadv) ? D.nadv : []).slice(0, 4000).map(k => String(k).slice(0, 14)), nadw: (Array.isArray(D.nadw) ? D.nadw : []).slice(0, 4000).map(k => String(k).slice(0, 14)), nads: (Array.isArray(D.nads) ? D.nads : []).slice(0, 4000).map(k => String(k).slice(0, 14)), nadx: Array.isArray(D.nadx) ? D.nadx.slice(0, 4000).map(k => String(k).slice(0, 14)) : undefined, nadm: Array.isArray(D.nadm) ? D.nadm.slice(0, 6000).map(k => num(k, -1e6, 1e6, 0) | 0) : undefined, nadb: Array.isArray(D.nadb) ? D.nadb.slice(0, 6000).map(k => num(k, -1e6, 1e6, 0) | 0) : undefined, nadt: Array.isArray(D.nadt) ? D.nadt.slice(0, 6000).map(k => num(k, -1e6, 1e6, 0) | 0) : undefined, nadc: Array.isArray(D.nadc) ? D.nadc.slice(0, 6000).map(k => num(k, -1e6, 1e6, 0) | 0) : undefined, nadz: Array.isArray(D.nadz) ? D.nadz.slice(0, 6000).map(k => num(k, -1e6, 1e6, 0) | 0) : undefined, tvp: Object.fromEntries(Object.entries(D.tvp && typeof D.tvp === 'object' ? D.tvp : {}).slice(0, 11).filter(([k, v]) => /^-?[0-5]$/.test(k) && Number.isFinite(v)).map(([k, v]) => [k, clamp(v | 0, -34000, 34000)])), fw: Lands.clean(D.fw), mkp: Forge.clean(D.mkp), guest: 1, made: 1, halls: { e: (D.halls && Array.isArray(D.halls.e) ? D.halls.e : []).slice(0, 6000).filter(Array.isArray).map(q => [num(q[0], -1e7, 1e7) | 0, num(q[1], -1e6, 1e6) | 0]) }, towns: (Array.isArray(D.towns) ? D.towns : []).slice(0, 40).map(t => ({ x: num(t.x, -1e7, 1e7), y: num(t.y, -1e6, 1e6), name: String(t.name || 'Town').slice(0, 24), age: num(t.age, 0, 4) | 0, pop: (Array.isArray(t.pop) ? t.pop : []).slice(0, 40).filter(p => p && ownOf(CIVS, p.civ) && Array.isArray(p.bed)).map(p => ({ id: num(p.id, 0, 1e9), civ: p.civ, job: wordOk(p.job) || 'cook', seed: num(p.seed, 0, 4294967295) >>> 0, name: String(p.name || 'Friend').slice(0, 20), born: typeof p.born === 'number' ? num(p.born, 0, 1e7) : undefined, bed: [num(p.bed[0], -1e6, 1e6), num(p.bed[1], -1e5, 1e5)] })), stock: {}, id: num(t.id, 0, 1e9) })), shards: [...new Set([...(G.shards || []), ...(D.shards || [])])].filter(s => ok.includes(s)), at2: [num(D.at[0], -1e7, 1e7), num(D.at[1], -1e6, 1e6)], data: { ed: D.data.ed.map(([k, a, l]) => [k, Uint16Array.from(a), l === 1 ? new Uint8Array(1024) : l ? Uint8Array.from(l) : null]), te: D.data.te, pal: D.data.pal, wpal: D.data.wpal } }); },
   async give(q) { const w = Game.world, r = Game.rec, S = w.pack(), z = await squash(JSON.stringify({ id: r.id, name: r.name, seed: w.seed, gen: w.gen, sea: r.sea, mode: r.mode, diff: r.diff, time: r2(w.time), day: w.day, won: r.won || 0, shards: r.shards || [], halls: r.halls, nadv: r.nadv, nadw: r.nadw, nads: r.nads, nadx: r.nadx, nadm: r.nadm, nadb: r.nadb, nadt: r.nadt, nadc: r.nadc, nadz: r.nadz, tvp: r.tvp, fw: r.fw, mkp: r.mkp, ages: r.ages, towns: Civ.D.t, at: [Math.round(Game.me.x), Math.round(Game.me.y)], data: { ed: S.ed.map(([k, a, l]) => [k, Array.from(a), l ? Array.from(l).some(v => v) ? Array.from(l) : 1 : 0]), te: S.te, pal: S.pal, wpal: S.wpal } })), n = Math.ceil(z.length / 900); for (let i = 0; i < n; i++) this.bulk.push([0, q.id, 'W', [i, n, z.substr(i * 900, 900)]]); },
   async part(d) { const J = this.load; if (!J || !Array.isArray(d)) return; J.n = num(d[1], 1, 1e5, 1); if (J.p[d[0]] === undefined) J.c++; J.p[d[0]] = String(d[2]); UI.loading(`Copying the world, ${Math.round(J.c / J.n * 100)}%`); if (J.c >= J.n) { this.load = null; try { J.ok(JSON.parse(await unsquash(J.p.join('')))); } catch (e) { J.no(e); } } },
-  keep() { const r = Game.rec; if (!r || !Game.me) return; Store.set(r.srv && !r.guest ? 'g_' + r.id : r.id, { at: Date.now(), p: Game.packPlayer(), lost: Drops.pack(), over: r.over, st: Game.st, items: [...Game.seenItems], shards: r.shards, zones: r.zones, sets: r.sets, seen: r.seen, civ: Civ.D && { rep: Civ.D.rep, v: Civ.D.v, t: [] }, excal: r.excal, spawn: r.spawn, pets: r.pets, petN: r.petN, pg: r.pg, lgd: r.lgd }); },
+  keep() { const r = Game.rec; if (!r || !Game.me) return; Store.set(r.srv && !r.guest ? 'g_' + r.id : r.id, { at: Date.now(), p: Game.packPlayer(), lost: Drops.pack(), over: r.over, st: Game.st, items: [...Game.seenItems], shards: r.shards, zones: r.zones, sets: r.sets, seen: r.seen, civ: Civ.D && { rep: Civ.D.rep, v: Civ.D.v, t: [] }, excal: r.excal, spawn: r.spawn, pets: r.pets, petN: r.petN, pg: r.pg, lgd: r.lgd, god: r.god }); },
   enter() {}, leave() { const L = this.link; clearInterval(this.pump); if (!L) { this.ready = true; this.guest = false; return; } this.link = null; L.on = null; L.leave(); this.peers.clear(); this.pup.clear(); Object.assign(this, { guest: false, ready: true, hostId: null, code: '', win: [], q: [], bulk: [] }); if (this.load) { this.load.no(new Error('left')); this.load = null; } this.tell(); this.show(); },
   /* ----- listening ----- */
   read() {
@@ -8571,7 +8575,7 @@ UI.W.ach = function (B) {
   for (const [g, nm, c] of [['all', 'All', '#fff3dc'], ...Object.entries(TCAT).map(([q, v]) => [q, v[0], v[1]])]) { const I = ACH.filter(a => g === 'all' || Trophy.info(a).g === g), b = this.btn('', g === S.g ? 'on' : '', () => { S.g = g; for (const q of T0.children) q.classList.toggle('on', q === b); draw(); }); b.style.setProperty('--c', c); b.append(el('span', '', nm), el('em', '', `${I.filter(a => A[a[0]]).length}/${I.length}`)); T0.append(b); } B.append(T0, G); draw();
 };
 /* ---- what stays with you: a pickaxe and an axe never fall out of your bag ---- */
-const KEEPS = k => { const it = ITEM[k]; return !!it && it.kind === 'tool' && (it.tool === 'pick' || it.tool === 'axe'); };
+const KEEPS = k => { const it = ITEM[k]; return !!it && (k === 'godchest' || it.kind === 'tool' && (it.tool === 'pick' || it.tool === 'axe')); };
 
 </script>
 <script>/* js/wear.js */
@@ -13234,13 +13238,80 @@ ACH.splice(ACH.length - 1, 0, ['traveler', 'Galactic Traveler', 'Ride a rocket a
 Object.assign(TINFO, { traveler: ['space', 3, 'launch_pad'], tvsee: ['space', 1, 'launch_pad'] });
 
 </script>
+<script>/* js/god.js */
+'use strict';
+/* The God chest. Give up one legendary item, once, and it is yours for good. What lies in it belongs to you and not to a place:
+   it opens from the bag anywhere, from every God chest you put down, and neither death nor a broken chest can touch it. */
+addBlock('godchest', 'God chest', { solid: 0, furn: 1, sprite: 'godchest', fw: 4, fh: 3, col: '#ffcf4a', light: [1.1, .9, .45], glow: 1, floor: 1, flat: 1, hard: 14, rar: 7, tool: 'any', act: 'god', desc: 'Yours forever. What you keep in here is safe, even when you die. Every God chest you put down opens the same one.' });
+SP.godchest = (p, R0, g) => {
+  const G = RP('#f0b030'), W = RP('#dfe6ff'), B = RP('#3a6cd8'), H = P32('#fff6c8'), C = P32('#8fe8ff');
+  /* a step of marble */ p.rect(5, 32, 38, 4, W[3]); p.rect(5, 32, 38, 1, W[6]); p.rect(5, 35, 38, 1, W[1]); p.rect(8, 30, 32, 2, W[4]); p.rect(8, 30, 32, 1, W[6]); for (const x of [14, 23, 33]) p.rect(x, 33, 1, 2, W[2]);
+  /* wings */ for (const s of [-1, 1]) for (let i = 0; i < 4; i++) for (let k = 0; k < 11 - i * 2; k++) { const x = 23.5 + s * (13.5 + k), y = 24 - i * 3.4 - k * (.95 - i * .14); p.rect(Math.round(x - .5), Math.round(y), 1, 3, W[k > 8 - i * 2 ? 6 : 5 - (i & 1)]); p.set(Math.round(x - .5), Math.round(y) + 3, W[2]); }
+  /* body */ p.rect(11, 19, 26, 11, B[2]); p.rect(11, 19, 26, 1, B[1]); p.rect(12, 20, 24, 2, B[3]); for (const x of [11, 17, 29, 35]) { p.rect(x, 19, 2, 11, G[4]); p.rect(x, 19, 1, 11, G[6]); } p.rect(11, 28, 26, 2, G[3]); p.rect(11, 28, 26, 1, G[5]);
+  /* lid */ p.each((x, y) => { const d = Math.abs(x - 23.5), t = 10 + Math.max(0, d - 8) * .55; if (y < t || y > 17 || d > 13.5) return 0; const e = y - t; if (e < 1) return G[6]; if (y > 15) return G[y === 16 ? 5 : 3]; if (d > 11.5 || (d > 5.2 && d < 7.2)) return G[e < 3 ? 5 : 4]; return B[e < 2 ? 5 : e < 4 ? 4 : 3]; }); p.rect(10, 18, 28, 1, G[1]);
+  /* the lock: a small sun */ p.disc(23.5, 18.5, 4.2, G[2]); p.disc(23.5, 18.5, 3.4, G[5]); p.disc(23.5, 18.5, 1.9, C); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; p.set(Math.round(23.5 + Math.cos(a) * 5.6 - .5), Math.round(18.5 + Math.sin(a) * 5.6), G[6]); }
+  /* crown */ p.rect(20, 7, 8, 2, G[4]); p.rect(20, 7, 8, 1, G[6]); for (const x of [20, 23, 24, 27]) p.rect(x, x > 21 && x < 26 ? 4 : 5, 1, 3, G[6]); p.outline(.35);
+  g.disc(23.5, 18.5, 2.1, C); g.rect(10, 18, 28, 1, H); for (const x of [20, 23, 24, 27]) g.set(x, x > 21 && x < 26 ? 4 : 5, H);
+};
+const God = {
+  N: 50, MIN: 4, L: [], w: null,
+  get d() { return Game.rec && Game.rec.god; },
+  /* the store, made whole again if a save is odd */
+  inv() { const d = this.d; if (!d) return null; if (d !== this._d) { const I = Array.isArray(d.inv) ? d.inv : []; d.inv = Array.from({ length: this.N }, (_, i) => { const q = I[i]; return q && ITEM[q.k] && q.n > 0 ? SL(q.k, Math.min(q.n | 0, 9999), q.w) : null; }); this._d = d; } return d.inv; },
+  /* everything in the bag that would do, the least precious first */
+  offers() { const o = []; Game.me.inv.forEach((q, i) => { if (q && q.k !== 'godchest' && ITEM[q.k] && (ITEM[q.k].rar || 0) >= this.MIN) o.push({ i, k: q.k, n: q.n }); }); const v = q => (ITEM[q.k].rar || 0) * 1e5 + (ITEM[q.k].kind === 'mat' ? 0 : 5e4) + Math.min(4e4, worth(q.k)); return o.sort((a, b) => v(a) - v(b)); },
+  give(i) {
+    if (this.d) return false; const p = Game.me, q = p.inv[i]; if (!Game.creative) { if (!q || q.k === 'godchest' || (ITEM[q.k].rar || 0) < this.MIN) return false; if (q.n > 1) p.inv[i] = SL(q.k, q.n - 1, q.w); else p.inv[i] = null; }
+    Game.rec.god = { inv: [], day: Game.world.day, of: q ? q.k : '' }; this.inv(); p.refresh(); UI.dirty = 1; UI.close(true); Game.give('godchest', 1); Game.ev('god'); Snd.ui('award'); Snd.at('power', p.x, p.y); UI.banner('The God chest is yours', 'What you keep in it is yours forever.');
+    FX.beam(p.x, p.y, p.x, p.y - 460, '#ffcf4a', 16, 1.4); for (const [r, t, c] of [[60, .6, '#fff6c8'], [110, .9, '#ffcf4a'], [170, 1.2, '#8fe8ff']]) FX.ring(p.x, p.y - 16, c, r, t, 4); FX.star(p.x, p.y - 18, '#fff6c8', 40, .5); FX.spark(p.x, p.y - 18, '#ffcf4a', 46, 240, { white: 1 }); Cam.shake(.3); Game.save(); return true;
+  },
+  open() {
+    if (!Game.me || Game.me.dead) return; const I = this.inv(); if (!I) return UI.open('god'); UI.open('inv'); UI.chest = { god: 1, x: 0, y: 0, inv: I, n: 'God chest' };
+    const M = document.querySelector('.bagc'), H = el('div', 'grid chestg godg'), top = el('div', 'rowb godt'); for (let i = 0; i < I.length; i++) H.appendChild(UI.slot('chest', i).e);
+    const all = () => { I.forEach((q, i) => { if (q) { const l = Bag.add(Game.me.inv, q.k, q.n, 0, 50, q.w); UI.put({ kind: 'chest', i }, l ? SL(q.k, l, q.w) : null); } }); Snd.ui('equip'); }, put = () => { const p = Game.me; for (let j = 10; j < 50; j++) { const q = p.inv[j]; if (!q || q.k === 'godchest') continue; const l = Bag.add(I, q.k, q.n, 0, I.length, q.w); p.inv[j] = l ? SL(q.k, l, q.w) : null; } p.refresh(); UI.dirty = 1; Snd.ui('equip'); };
+    top.append(el('h3', '', 'God chest'), UI.btn('Put my bag in', 'btn sm', put), UI.btn('Take all', 'btn sm', all)); const f = el('div', 'rowb godf'); f.append(el('p', 'hint', 'You never lose what is in here, not even when you die.')); if (!Game.me.inv.some(q => q && q.k === 'godchest')) f.append(UI.btn('Get a chest to put down', 'lnk', e => { Game.give('godchest', 1); e.target.remove(); UI.dirty = 1; Snd.ui('equip'); })); M.prepend(top, H, f); $('winB').classList.add('chest'); const b = document.querySelector('.godb'); if (b) b.remove(); Snd.at('door', Game.me.x, Game.me.y); UI.dirty = 1;
+  },
+  tick() { const w = Game.world; if (w !== this.w) { this.w = w; this.L = []; } if (Game.tick % 20 || !Game.me || w.menu) return; const id = BLOCK.godchest.id, o = new Map(), x0 = Math.floor((Cam.x - Cam.w / 2) / T) - 3, x1 = Math.ceil((Cam.x + Cam.w / 2) / T) + 3, y0 = Math.floor((Cam.y - Cam.h / 2) / T) - 3, y1 = Math.ceil((Cam.y + Cam.h / 2) / T) + 3; for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (w.fgAt(x, y) === id) { const [a, b] = w.origin(x, y); o.set(a + ',' + b, [a, b]); } this.L = [...o.values()]; },
+  /* light comes out of it, and more when you stand next to it */
+  draw(e, g) {
+    const t = R.time, p = Game.me; for (const [a, b] of this.L) {
+      const X = a * T + 24, Y = b * T + 17; if (!FX.onView(X, Y, 90)) continue; const n = clamp(1.5 - hyp(p.x - X, p.y - 16 - Y) / 70, .35, 1); g.save(); g.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 7; i++) { const q = -Math.PI / 2 + (i - 3) * .3 + Math.sin(t * .5 + i * 1.9) * .1, l = (34 + 14 * Math.sin(t * 1.1 + i * 2.3)) * (.6 + n * .7), w = .055 + .03 * Math.sin(t * .9 + i); g.globalAlpha = (.07 + .12 * n) * (.7 + .3 * Math.sin(t * 1.7 + i * 1.3)); g.fillStyle = i & 1 ? '#ffe9a0' : '#ffcf4a'; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.cos(q - w) * l, Y + Math.sin(q - w) * l); g.lineTo(X + Math.cos(q + w) * l, Y + Math.sin(q + w) * l); g.fill(); } g.restore();
+      const hy = b * T - 5 + Math.sin(t * 1.8) * 1.5; for (const c of [e, g]) { c.save(); c.globalAlpha = c === g ? .5 : .95; c.strokeStyle = '#ffe07a'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(X, hy, 11, 2.8, 0, 0, TAU); c.stroke(); c.restore(); }
+      if (chance(.05 + n * .09)) FX.add('dot', X + rnd(-20, 20), Y + rnd(-4, 14), rnd(-3, 3), rnd(-22, -9), rnd(1, 2), 1.5, pick(['#ffe9a0', '#ffffff', '#8fe8ff']), 0, 0);
+    }
+  },
+};
+/* the offer: pick what you give */
+UI.W.god = function (B) {
+  $('winT').textContent = 'God chest'; const W = el('div', 'godw'), pic = el('i', 'godp'), O = Game.creative ? [] : God.offers(); pic.style.backgroundImage = this.icon('godchest'); W.append(pic, el('h3', '', 'Give 1 legendary item and it is yours forever'), el('p', 'hint', `Room for ${God.N} things. You can open it anywhere, and you keep all of it when you die. You only pay once.`)); B.append(W);
+  if (Game.creative) { W.append(this.btn('Take the God chest', 'btn go', () => God.give(-1))); return; }
+  if (!O.length) { const p = el('p', 'none', 'There is no legendary item in your bag yet. You can tell one by its orange name.'); W.append(p); return; }
+  let at = O[0]; const L = el('div', 'godl'), go = this.btn('', 'btn go', () => God.give(at.i)), draw = () => { for (const b of L.children) b.classList.toggle('on', +b.dataset.i === at.i); go.textContent = `Give 1 ${ITEM[at.k].name}`; };
+  for (const o of O) { const it = ITEM[o.k], b = this.btn('', 'godi', () => { at = o; Snd.ui('hover'); draw(); }), i = el('i'), d = el('span', '', it.name); b.dataset.i = o.i; i.style.backgroundImage = this.icon(o.k); d.style.color = RARC[it.rar]; b.append(i, d); if (o.n > 1) b.append(el('b', '', `You have ${o.n}`)); L.append(b); } W.append(el('p', '', O.length > 1 ? 'Pick the one you want to give. You keep the others.' : 'It only takes this one.'), L, go); draw();
+};
+{
+  const ac = Game.act, st = Game.step, db = Game.drawBack, wi = UI.W.inv, pt = UI.put, ts = Net.toss, tk = Shop.takes;
+  Game.act = function (x, y, b, p) { if (b.act === 'god') { God.open(); return true; } return ac.call(this, x, y, b, p); };
+  Game.step = function () { const v = st.apply(this, arguments); if (this.mode === 'play' && this.me) God.tick(); return v; };
+  Game.drawBack = function (s, g, e, a) { db.call(this, s, g, e, a); if (this.mode === 'play' && this.me && God.L.length && God.w === this.world) God.draw(e, g); };
+  UI.put = function (s, v) { if (s.kind === 'chest' && this.chest && this.chest.god) { this.chest.inv[s.i] = v; Game.me.refresh(); this.dirty = 1; return; } return pt.call(this, s, v); };
+  UI.W.inv = function (B, ...a) { const v = wi.call(this, B, ...a), top = B.querySelector('.bagc .rowb'); if (top) { const b = this.btn('God chest', 'btn sm godb' + (God.d ? ' on' : ''), () => God.open()), i = el('i'); i.style.backgroundImage = this.icon('godchest'); b.prepend(i); top.append(b); } return v; };
+  /* it never leaves you: not thrown away, not sold */
+  Net.toss = function (k, n, ...a) { if (k === 'godchest' && Game.me) { const l = Bag.add(Game.me.inv, k, n); if (!l) { UI.dirty = 1; Game.say('The God chest stays with you.'); return null; } } return ts.call(this, k, n, ...a); };
+  Shop.takes = function (k) { return k !== 'godchest' && tk.call(this, k); };
+}
+ACH.splice(ACH.length - 1, 0, ['god', 'Safe with the gods', 'Give up a legendary item for the God chest.', 'god', 1]);
+Object.assign(TINFO, { god: ['make', 3, 'godchest'] });
+
+</script>
 <script>/* js/smp.js */
 'use strict';
 /* Servers. A server is a world that belongs to nobody's computer: it is saved in the page's shared storage, so it stays
    there when its maker is away. Whoever walks in first wakes it up and runs it; everybody after that joins them the way
    friends do in net.js. When the one running it leaves, it is saved and the next player carries on with it. */
 const SRVI = ['excalibur', 'brick_greystone', 'anvil', 'pick_sunsteel', 'bomb_fire', 'gun_blaster_3', 'jet_puff', 'sunberry', 'beacon', 'myth_blade', 'stardust', 'hammer_sunsteel'], SRVC = ['#4fe6ff', '#ff5ce1', '#ffc83d', '#a6ff6a', '#ff7a4a', '#c79bff', '#ff5a6a', '#f4f7ff'];
-const PERS = ['p', 'lost', 'over', 'st', 'items', 'zones', 'sets', 'seen', 'excal', 'spawn', 'pets', 'petN', 'pg', 'lgd'], DIFN = { peaceful: 'Peaceful', easy: 'Easy', normal: 'Normal', hard: 'Hard' }, TYA = { u8: Uint8Array, u16: Uint16Array, u32: Uint32Array, i8: Int8Array, i16: Int16Array, i32: Int32Array, f32: Float32Array };
+const PERS = ['p', 'lost', 'over', 'st', 'items', 'zones', 'sets', 'seen', 'excal', 'spawn', 'pets', 'petN', 'pg', 'lgd', 'god'], DIFN = { peaceful: 'Peaceful', easy: 'Easy', normal: 'Normal', hard: 'Hard' }, TYA = { u8: Uint8Array, u16: Uint16Array, u32: Uint32Array, i8: Int8Array, i16: Int16Array, i32: Int32Array, f32: Float32Array };
 const packJ = o => JSON.stringify(o, (k, v) => { if (v && typeof v === 'object') { for (const t in TYA) if (v instanceof TYA[t]) return { $t: t, v: Array.from(v) }; if (v instanceof Map) return { $t: 'map', v: [...v] }; if (v instanceof Set) return { $t: 'set', v: [...v] }; } return v; });
 const openJ = s => JSON.parse(s, (k, v) => v && typeof v === 'object' && v.$t && Array.isArray(v.v) ? v.$t === 'map' ? new Map(v.v) : v.$t === 'set' ? new Set(v.v) : TYA[v.$t] ? TYA[v.$t].from(v.v) : v : v);
 
@@ -13688,7 +13759,7 @@ const Pad = {
 <script>/* js/main.js */
 'use strict';
 /* Extra bits the rest leans on, then the switch that turns it all on. */
-Game.near = function () { const p = this.me; if (p.dead) return ''; const sh = Ship.prompt(); if (p.ride || sh) return sh; if (p.st === 'sit' || p.st === 'sleep') return ''; const n = Civ.near(p.x, p.y - 16, 42); if (n) return `Talk to ${n.name}`; const w = this.world; for (let r = 0; r < 3; r++) for (let j = 0; j < 4; j++) for (const s of r ? [p.face, -p.face] : [1]) { const b = w.origin(Math.floor(p.x / T) + r * s, Math.floor((p.y - 4) / T) - j)[2]; if (b.act && b.act !== 'door') return { sit: 'Sit down', bed: 'Sleep', chest: 'Open', clock: 'Read the time', craft: 'Use the ' + b.name, harvest: 'Pick', beacon: 'Your town', shrine: 'Touch the shrine', civbeacon: 'Light the beacon', daybreak: 'Switch it on', excalibur: 'Pull the sword', launch: 'Open the launch pad', rack: 'Train soldiers', stall: 'Open the treasury', read: 'Read', blue: 'Open your blueprints', lamp: 'Switch the light', pick: 'Pick flowers', wardrobe: 'Change clothes', warp: 'Travel', garage: 'Build a vehicle' }[b.act] || 'Use'; } return ''; };
+Game.near = function () { const p = this.me; if (p.dead) return ''; const sh = Ship.prompt(); if (p.ride || sh) return sh; if (p.st === 'sit' || p.st === 'sleep') return ''; const n = Civ.near(p.x, p.y - 16, 42); if (n) return `Talk to ${n.name}`; const w = this.world; for (let r = 0; r < 3; r++) for (let j = 0; j < 4; j++) for (const s of r ? [p.face, -p.face] : [1]) { const b = w.origin(Math.floor(p.x / T) + r * s, Math.floor((p.y - 4) / T) - j)[2]; if (b.act && b.act !== 'door') return { sit: 'Sit down', bed: 'Sleep', chest: 'Open', god: 'Open', clock: 'Read the time', craft: 'Use the ' + b.name, harvest: 'Pick', beacon: 'Your town', shrine: 'Touch the shrine', civbeacon: 'Light the beacon', daybreak: 'Switch it on', excalibur: 'Pull the sword', launch: 'Open the launch pad', rack: 'Train soldiers', stall: 'Open the treasury', read: 'Read', blue: 'Open your blueprints', lamp: 'Switch the light', pick: 'Pick flowers', wardrobe: 'Change clothes', warp: 'Travel', garage: 'Build a vehicle' }[b.act] || 'Use'; } return ''; };
 /* PC only for now: phones and tablets get a friendly sign instead of the game */
 const PC = { phone: /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform)), ok() { return !this.phone && matchMedia('(any-pointer: fine)').matches; },
   sign() { document.body.dataset.scr = 'pc'; const d = el('div', 'pcg'); d.innerHTML = SLOGO + '<svg class="pcs" viewBox="0 0 220 150" aria-hidden="true"><rect x="38" y="8" width="144" height="92" rx="7"/><path d="M110 100V118M80 120H140M52 138H168"/><g class="me"><circle cx="110" cy="33" r="8"/><path d="M110 43V66L98 88M110 66L122 88M92 38L110 50L130 34"/></g></svg>'; d.append(el('b', '', 'Stick-Fiction is PC only for now'), el('p', '', 'Open this page on a computer with a keyboard and a mouse.')); document.body.append(d); return new Promise(res => { if (this.phone) return; const go = e => { if (e.type === 'keydown' || e.pointerType === 'mouse') { removeEventListener('keydown', go); removeEventListener('pointermove', go); d.remove(); document.body.dataset.scr = 'boot'; res(); } }; addEventListener('keydown', go); addEventListener('pointermove', go); }); } };
