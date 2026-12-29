@@ -2436,7 +2436,8 @@ const R = {
     s.setTransform(1, 0, 0, 1, 0, 0); s.clearRect(0, 0, W, H); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); e.setTransform(1, 0, 0, 1, 0, 0); e.globalAlpha = 1; e.globalCompositeOperation = 'source-over'; e.clearRect(0, 0, Math.ceil(W * ES), Math.ceil(H * ES)); s.setTransform(1, 0, 0, 1, -ix, -iy); g.setTransform(1, 0, 0, 1, -ix, -iy); e.setTransform(ES, 0, 0, ES, -ix * ES, -iy * ES); s.globalAlpha = 1;
     /* chunks: anything on screen must be ready, the ring around it is painted in spare time */
     const c0 = Math.floor(ix / CPX), c1 = Math.floor((ix + W) / CPX), r0 = Math.floor(iy / CPX), r1 = Math.floor((iy + H) / CPX), vis = [], now = performance.now(); Tiles.want.length = 0; let gen = 2;
-    for (let cy = r0 - 1; cy <= r1 + 1; cy++) for (let cx = c0 - 1; cx <= c1 + 1; cx++) { const on = cx >= c0 && cx <= c1 && cy >= r0 && cy <= r1; if (!on && !w.has(cx, cy) && gen-- <= 0) continue; const c = w.chunk(cx, cy); c.seen = now; if (on) { if (c.full || !c.canvas) Tiles.now(w, c); Tiles.fix(w, c); vis.push(c); } else if (c.full || !c.canvas) Tiles.want.push(c); else Tiles.fix(w, c); }
+    /* when the view is about to grow, what will come into it is painted ahead of time */ const gz = Cam.tz > Cam.z * 1.03 && !w.menu ? Math.min(Cam.tz, this.zcap || 3) / Cam.z - 1 : 0, mx = 1 + (gz > 0 ? Math.min(3, Math.ceil(gz * W / 2 / CPX)) : 0), my = 1 + (gz > 0 ? Math.min(2, Math.ceil(gz * H / 2 / CPX)) : 0); if (gz > 0) gen = 3;
+    for (let cy = r0 - my; cy <= r1 + my; cy++) for (let cx = c0 - mx; cx <= c1 + mx; cx++) { const on = cx >= c0 && cx <= c1 && cy >= r0 && cy <= r1; if (!on && !w.has(cx, cy) && gen-- <= 0) continue; const c = w.chunk(cx, cy); c.seen = now; if (on) { if (c.full || !c.canvas) Tiles.now(w, c); Tiles.fix(w, c); vis.push(c); } else if (c.full || !c.canvas) Tiles.want.push(c); else Tiles.fix(w, c); }
     const nd = this.need; if (nd.length) { Tiles.want.unshift(...nd.filter(c => c.full || !c.canvas)); nd.length = 0; if (Tiles.want.length) Tiles.work(w, 7); } else if (Tiles.want.length) Tiles.work(w, 2.2 * clamp(Cam.z, 1, 2)); if (w.chunks.size > 260 && G.tick % 120 === 0) for (const [k, c] of w.chunks) if (now - c.seen > 20000 && Math.abs(c.cx - c0) + Math.abs(c.cy - r0) > 12) { w.chunks.delete(k); if (w.last === c) w.last = null; const ed = w.edits.get(k); if (ed) ed.lq = c.frz ? Ages.still(c) : c.lq.slice(); }
     if (now - (this.trT || 0) > 500 && (this.trT = now)) Tiles.trim(w, now, (c1 - c0 + 3) * (r1 - r0 + 3) + 30);
     for (const c of vis) { s.drawImage(c.canvas, c.cx * CPX, c.cy * CPX); if (c.glow) g.drawImage(c.glow, c.cx * CPX, c.cy * CPX); }
@@ -2455,7 +2456,7 @@ const R = {
     const w = G.world, x0 = Math.floor(Cam.ix / T) - 13, y0 = Math.floor(Cam.iy / T) - 13, W = Math.ceil(this.UW / T) + 27, H = Math.ceil(this.UH / T) + 27, t = this.time; Light.begin(w, x0, y0, W, H, Env.light, (x, y) => .88 + .12 * Math.sin(t * 9 + x * 3.7 + y) * Math.sin(t * 5.3 + x)); G.lights(Light); Light.spread(); Light.finish(); return [x0, y0, W, H];
   },
   scenery(kind, key) {
-    const c = this.cur[kind]; if (c && c.key === key && c.ready) return; const n = Scenery.get(kind, key); if (n === c) return; if (!n.ready) { if (!c) { Scenery.finish(); } else return; } this.prev[kind] = c || n; this.cur[kind] = n; this.mix[kind] = c ? 0 : 1;
+    const c = this.cur[kind]; if (c && c.key === key && c.ready) return; const n = Scenery.get(kind, key); if (n === c) return; if (!n.ready) { if (!c && kind !== 'cave') { Scenery.finish(); } else return; } this.prev[kind] = c || n; this.cur[kind] = n; this.mix[kind] = c ? 0 : 1;
   },
   /* how far below ground the camera is, and the height the painted hills should sit at */
   depth(w, dt) { const E = Env, cx = Cam.x / T; if (w.menu) { E.depth = 0; E.ground = w.menuY; this.cd = -99; return; } let lo = -1e9, av = 0; for (let i = -2; i <= 2; i++) { const h = w.surf(cx + i * 11); lo = Math.max(lo, h); av += Math.min(h, SEA); } const jump = Math.abs(av / 5 * T - E.ground) > 1400; E.ground = jump ? av / 5 * T : damp(E.ground, av / 5 * T, .9, dt); this.cd = Cam.y / T - lo; const d = smooth((this.cd - 15) / 10); E.depth = jump ? d : damp(E.depth, d, 5, dt); if (E.depth < .001) E.depth = 0; if (E.depth > .999) E.depth = 1; E.skyY = E.ground - 90 * T; },
@@ -4116,7 +4117,7 @@ const Ents = {
     } return null;
   },
   frame(a, dt) { for (const m of this.a) Heal.run('mobframe', () => m.frame(a, dt), () => { m.dead = 1; }); },
-  draw(e, g) { for (const m of this.a) Heal.run('mobdraw', () => m.render(e, g)); },
+  draw(e, g) { for (const m of this.a) Heal.part('mob ' + m.k, m.render, m, [e, g]); },
   lights(L) { for (const m of this.a) if (FX.onView(m.rx, m.ry, 90)) m.light(L); },
   /* what a fallen creature leaves behind for you */
   loot(m, p) {
@@ -4138,7 +4139,7 @@ Mob.prototype.art = function (e, w, h, ox, oy, fn, o = {}) {
   if (!o.s) { cv.X = X - ox; cv.Y = Y - oy; } e.imageSmoothingEnabled = false; al(e, 1); if (o.cut) e.drawImage(cv, 0, 0, w, oy, X - ox, Y - oy, w, oy); else if (o.up) e.drawImage(cv, Math.round(X) - ox * o.up, Math.round(Y) - oy * o.up, w * o.up, h * o.up); else e.drawImage(cv, X - ox, Y - oy); return cv;
 };
 /* painting may take a quarter of the time at most: when it is crowded or the PC is slow, poses are repainted a little less often */
-Mob.load = Mob.sum = 0; Mob.every = (cv, boss) => boss ? clamp((cv.ms || 3) * .0042, .014, .05) : Mob.load < 3 ? 0 : clamp(Mob.load * .0042, .012, .05);
+Mob.load = Mob.sum = 0; Mob.every = (cv, boss) => boss ? Mob.load > 4 ? clamp(Mob.load * .0042, .019, .034) : clamp((cv.ms || 3) * .0042, .014, .034) : Mob.load < 3 ? 0 : clamp(Mob.load * .0042, .012, .05);
 Mob.spent = (cv, t0) => { const d = performance.now() - t0; cv.ms = cv.ms ? cv.ms * .85 + d * .15 : d; Mob.sum += d; };
 { const f = Ents.draw; Ents.draw = function (e, g) { Mob.load = Mob.load * .88 + Mob.sum * .12; Mob.sum = 0; f.call(this, e, g); }; }
 /* a planted leg: thigh, shin and foot in world places, painted around the creature */
@@ -5646,14 +5647,14 @@ const Game = {
     Heal.run('cam', () => Cam.step(dt)); Heal.run('fx', () => { FX.step(g, w); if (g) FX.ambient(this, g); }, () => FX.clear()); Heal.run('sky', () => Env.update(g, w, Cam.x, Cam.y, this.zone)); R.vig = [1, .16, .2, this.redFlash * .55 + (p && play && p.hp < p.maxHp * .25 && !p.dead ? .2 + .1 * Math.sin(this.t * 6) : 0)]; this.redFlash = Math.max(0, this.redFlash - dt * 2.4); R.heat = Env.bio === 'sand' && Env.night < .3 && Env.depth < .5 || this.zone === 'magma' ? 1 : 0; Heal.run('tween', () => Tween.step(dt), () => { Tween.a.length = 0; R.iris.on = 0; }); Heal.run('draw', () => R.frame(this, a, dt)); if (play) { Heal.run('hud', () => UI.hud(dt)); this.saveT += dt; if (this.saveT > 25) { this.saveT = 0; this.save(); } Heal.run('tune', () => this.tune(dt)); } Heal.run('sound', () => Snd.frame(dt));
   },
   /* if the machine is struggling, quietly draw less */
-  tune(dt) { if (R.eco && Cam.z < 1.45) { R.eco = 0; R.resize(); } if (this.t < 6) return; if (this.ft > 25) this.slowFps += dt; else this.slowFps = Math.max(0, this.slowFps - dt * 2); /* far zoomed out: only that view gets simpler, the normal one stays as it was */ if (this.slowFps > 3 && Cam.z > 1.5 && Settings.quality && !R.eco) { this.slowFps = -4; R.eco = 1; R.resize(); return; } if (this.slowFps > 5 && Settings.quality > 0) { this.slowFps = 0; Settings.quality--; if (!Settings.quality) Settings.rays = 0; saveSettings(); R.resize(); UI.toast('Graphics lowered a little to keep things smooth.'); } },
+  tune(dt) { if (R.eco && Cam.z < 1.45) { R.eco = 0; R.resize(); } if (this.t < 6) return; if (this.ft > 25) this.slowFps += dt; else this.slowFps = Math.max(0, this.slowFps - dt * 2); /* far zoomed out: only that view gets simpler, the normal one stays as it was */ if (this.slowFps > 1.4 && Cam.z > 1.5 && Settings.quality && !R.eco) { this.slowFps = -4; R.eco = 1; R.resize(); return; } if (this.slowFps > 5 && Settings.quality > 0) { this.slowFps = 0; Settings.quality--; if (!Settings.quality) Settings.rays = 0; saveSettings(); R.resize(); UI.toast('Graphics lowered a little to keep things smooth.'); } },
 
   /* ----- worlds ----- */
   async enter(rec, join) {
     this.mode = 'load'; UI.loading(join ? 'Finding your friends' : rec.made ? 'Waking your world' : 'Growing a new world'); await wait(60); Ents.clear(); Shots.clear(); Drops.clear(); Blade.q.length = 0; Small.clear(); FX.clear(); this.cracks.clear(); Bosses.clear(); this.boss = null; this.bosses = []; this.ecl = null; Env.eclipse = 0; Env.depth = 0;
     const w = this.world = new World({ id: rec.id, name: rec.name, seed: rec.seed, mode: rec.mode, diff: rec.diff === 'stickman' ? 'hard' : rec.diff, time: rec.time === undefined ? 7.6 : rec.time, day: rec.day || 1, gen: rec.gen || 1, preset: rec.preset }); Scenery.seed = w.gen > 1 ? w.s || 1 : 0; w.oldV = new Set(rec.nadv || (rec.nadv = Object.keys((rec.civ && rec.civ.v) || {}))); w.oldS = new Set(rec.nads || (rec.nads = Object.keys((rec.civ && rec.civ.v) || {}).filter(k => /^[op]-?\d/.test(k)))); w.oldB = new Set(rec.nadw || (rec.nadw = Object.keys((rec.civ && rec.civ.v) || {}))); if (rec.data) w.unpack(rec.data); /* land you have seen stays as it is; the big oceans begin beyond it */ if (w.gen < 3) w.resea(rec.sea || (rec.sea = Sea.seen(rec, w))); w.oldX = new Set(rec.nadx || (rec.nadx = Metro.keep(rec, w))); w.oldM = new Set(rec.nadm || (rec.nadm = Mega.seen(w))); Lands.keep(rec, w); w.feat.clear(); w.colC.clear(); w.won = rec.won ? 1 : 0; w.lootAt = (x, y, b) => Loot.at(w, x, y, b); this.rec = rec; this.st = rec.st || (rec.st = {}); this.seenItems = new Set(rec.items || []); this.rules(rec); Env.dawnColor = rec.won || null;
     let sx = 0; for (let k = 0; k < 60; k++) { const x = (k & 1 ? -1 : 1) * (k >> 1) * 3; if (w.surf(x) < SEA - 1 && !w.col(x).vil) { sx = x; break; } } const sy = w.surf(sx) * T; this.spawn = [sx * T + 6, sy]; const P = this.me = new Player(sx * T + 6, sy, Skin.cur); if (rec.p) this.unpackPlayer(P, rec.p); else this.kit(P); if (rec.at2) { P.x = P.px = rec.at2[0]; P.y = P.py = rec.at2[1]; } /* never wake up inside a wall */ for (let i = 0; i < 60 && [4, 14].some(d => w.solid(Math.floor(P.x / T), Math.floor((P.y - d) / T))); i++) P.y = P.py = Math.floor(P.y / T - .5) * T; P.refresh(); P.hp = clamp(P.hp, 30, P.maxHp); P.top = P.y; P.gr = true; P.st = 'ground'; P.rig.reveal = 0;
-    this.zone = w.zone(P.x, P.y); Env.cave = 'under'; for (let i = 0; i < 24; i++) Env.update(.25, w, P.x, P.y, this.zone); Env.ground = w.surf(P.x / T) * T; Civ.load(rec); Drops.unpack(rec.lost); Cam.snap(P.x, P.y - 24); Cam.z = 1.3; Cam.tz = Cam.mix(1); R.eco = 0; R.sunAt = null; await wait(20); const cx = Math.floor(P.x / CPX), cy = Math.floor(P.y / CPX); for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { w.chunk(cx + i, cy + j); } Scenery.get('surface', Env.bio); await wait(20); Scenery.finish(); R.cur = {}; R.prev = {}; for (let i = 0; i < 20; i++) w.flow(); w.onEdit = (...q) => Net.edit(...q); this.acc = 0; this.tick = 1; this.saveT = 0; rec.made = 1; this.mode = 'play'; this.paused = false; UI.loading(null); UI.show('hud'); const pos = () => [P.x, P.y - 16]; R.iris.c = '#05090f'; [R.iris.x, R.iris.y] = pos(); R.iris.on = 1; Tween.add(1.1, k => { R.iris.r = easeInOut(k) * 520; [R.iris.x, R.iris.y] = pos(); }, () => { R.iris.on = 0; }); this.ev('spawn'); Snd.scene('world'); UI.place(rec.name || BIOME[this.zone].n); UI.tips(); if (rec.over) { P.dead = 9; P.hp = 0; UI.over(rec); } this.save(); Net.enter(rec);
+    this.zone = w.zone(P.x, P.y); Env.cave = 'under'; for (let i = 0; i < 24; i++) Env.update(.25, w, P.x, P.y, this.zone); Env.ground = w.surf(P.x / T) * T; Civ.load(rec); Drops.unpack(rec.lost); Cam.snap(P.x, P.y - 24); Cam.z = 1.3; Cam.tz = Cam.mix(1); R.eco = 0; R.sunAt = null; await wait(20); const cx = Math.floor(P.x / CPX), cy = Math.floor(P.y / CPX); for (let j = -1; j <= 1; j++) for (let i = -2; i <= 2; i++) { w.chunk(cx + i, cy + j); } Scenery.get('surface', Env.bio); Scenery.get('cave', 'under'); if (Env.cave !== 'under') Scenery.get('cave', Env.cave); await wait(20); Scenery.finish(); R.cur = {}; R.prev = {}; for (let i = 0; i < 20; i++) w.flow(); w.onEdit = (...q) => Net.edit(...q); this.acc = 0; this.tick = 1; this.saveT = 0; rec.made = 1; this.mode = 'play'; this.paused = false; UI.loading(null); UI.show('hud'); const pos = () => [P.x, P.y - 16]; R.iris.c = '#05090f'; [R.iris.x, R.iris.y] = pos(); R.iris.on = 1; Tween.add(1.1, k => { R.iris.r = easeInOut(k) * 520; [R.iris.x, R.iris.y] = pos(); }, () => { R.iris.on = 0; }); this.ev('spawn'); Snd.scene('world'); UI.place(rec.name || BIOME[this.zone].n); UI.tips(); if (rec.over) { P.dead = 9; P.hp = 0; UI.over(rec); } this.save(); Net.enter(rec);
   },
   /* what kind of world this is, and the switches a creative one has */
   rules(r) { this.creative = r.mode === 'creative'; this.one = !this.creative && r.diff === 'stickman'; document.body.classList.toggle('one', this.one); this.peaceful = this.creative ? !r.mobs : r.diff === 'peaceful'; this.world.forceStorm = this.creative && typeof r.storm === 'number' ? r.storm : undefined; document.body.classList.toggle('cre', this.creative); },
@@ -8598,7 +8599,7 @@ const TINFO = {
 const TRANK = [[0, 'Unlit'], [.08, 'Spark'], [.2, 'Filament'], [.35, 'Lantern'], [.55, 'Beacon'], [.75, 'Daybreak'], [1, 'The sun itself']];
 { const f = (id, o) => { const a = ACH.find(q => q[0] === id); if (a) Object.assign(a, o); }; f('friends', { 1: 'Party line' }); f('grow', { 1: 'Boom town' }); f('pvp', { 2: 'Win 5 duels against other players.', 4: 5 }); }
 const Trophy = {
-  c: {}, q: [], busy: 0, info(a) { const i = TINFO[a[0]] || ['go', 1, 'stardust']; return { g: i[0], t: i[1], k: ITEM[i[2]] ? i[2] : 'stardust', c: TCAT[i[0]][1] }; },
+  c: {}, q: [], busy: 0, info(a) { const i = TINFO[a[0]] || ['go', 1, 'stardust']; return { g: i[0], t: clamp(i[1], 1, TTIER.length - 1), k: ITEM[i[2]] ? i[2] : 'stardust', c: TCAT[i[0]][1] }; },
   date(t) { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } },
   /* a medal, dot by dot: 48 by 56, the shape tells you the metal */
   edge(t, a) { if (t === 1) return 20; if (t === 2) { const s = Math.PI / 4, b = ((a % s) + s) % s - s / 2; return 19.4 / Math.cos(b); } if (t === 3) return 19.2 + 2.6 * Math.cos(a * 10); const s = Math.PI / 4, b = Math.abs(((a + Math.PI / 2) % s + s) % s - s / 2) / (s / 2); return 15.5 + 7.6 * Math.pow(b, 1.5); },
@@ -8612,7 +8613,9 @@ const Trophy = {
     if (on && t > 2) for (const [x, y] of t > 3 ? [[8, 8], [39, 11], [36, 38]] : [[9, 10], [38, 34]]) { for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) px(x + i, y + j, '#ffffff'); }
     return this.c[id] = cv;
   },
-  medal(a, on, cls) { const e = el('span', 'md' + (cls ? ' ' + cls : '')), s = this.paint(a, on), c = document.createElement('canvas'); c.width = s.width; c.height = s.height; c.getContext('2d').drawImage(s, 0, 0); e.append(c); return e; },
+  medal(a, on, cls) { const e = el('span', 'md' + (cls ? ' ' + cls : '')), c = document.createElement('canvas'), go = () => c.getContext('2d').drawImage(this.paint(a, on), 0, 0); c.width = 48; c.height = 56; e.append(c); if (cls || this.c[a[0] + (on ? 1 : 0)]) go(); else { this.wq.push([c, go]); if (!this.wt) this.wt = requestAnimationFrame(() => this.drip()); } return e; },
+  /* new medals are painted a few at a time, so the page opens at once */
+  wq: [], drip() { const t = performance.now(); this.wt = 0; while (this.wq.length && performance.now() - t < 7) { const [c, go] = this.wq.shift(); if (c.isConnected) go(); } if (this.wq.length) this.wt = requestAnimationFrame(() => this.drip()); },
   /* the wire on top: one bulb for each, lit in the color of its group */
   wire(A) {
     const n = ACH.length, W = 880, rows = 2, per = Math.ceil(n / rows), svg = ['<svg viewBox="0 0 880 104" aria-hidden="true" preserveAspectRatio="xMidYMid meet">']; const sag = (u, r) => 14 + r * 46 + Math.pow(Math.sin(u * Math.PI * 4), 2) * 12;
@@ -9470,8 +9473,8 @@ const Realm = {
       const ax = c.x1 - c.x, dir = Math.sign(ax) || 1, k = 'q' + c.id; if (c.air) { const dy = c.y1 - 12 - c.y, d = hyp(ax, dy) || 1, v = 15 * DT; c.dir = dir; if (d < 3) { this.arrive(c); continue; } c.x += ax / d * Math.min(v, d); c.y += dy / d * Math.min(v, d); if (FX.onView(c.x * T, c.y * T, 60) && chance(.4)) FX.puff((c.x - dir * 3) * T, c.y * T - 6, '#dfe6f0', 1, 16, { size: 2.4, a: .4 }); continue; }
       const near = Math.abs(c.x * T - P.x) < 1050 && Math.abs(P.y - this.gy(c.x) * T) < 900 && (!P.ride || Car.on); let A = this.act.get(c.id); if (Math.abs(ax) < 14) { this.arrive(c); continue; }
       if (!near) { if (A) this.gone(c); c.x += dir * (3.4 + (c.lv || 0) * 1.6) * (w.surf(c.x) > SEA + 1 ? 3 : 1) * DT; if (Game.tick % 600 === 0 && !Game.peaceful && chance(c.rt ? .003 : .006)) this.lose(c); continue; }
-      if (!A) { const y = this.gy(c.x) * T, v = { k, name: 'the caravan', civ: c.c, sky: 1, seed: ihash(w.s, c.id, 5), cx: c.x, y: this.gy(c.x), x0: c.x - 9, x1: c.x + 9, car: c }, L = []; ['trader', 'guard', 'guard'].forEach((role, i) => { const s = ihash(v.seed, i, 9), N = FOLKN[c.c].split(' '), x = (c.x + [3, 8, -9][i] * dir) * T, n = new Folk({ v, vk: k, idx: i, civ: c.c, role, seed: s, name: N[(s + i) % N.length], x, y: Math.min(y, this.gy(x / T) * T) - 2, lo: -1e9, hi: 1e9, under: 1 }); n.sp0 = 42; n.off = [3, 8, -9][i] * T; L.push(n); }); Civ.on.set(k, L); this.act.set(c.id, A = { L, v, x: c.x * T, y, ang: 0, roll: 0, t: 0 }); }
-      Civ.on.set(k, A.L); const n = A.L[0], ox = A.x; A.wet = w.surf(A.x / T) > SEA + 1; const sp = (40 + (c.lv || 0) * 14) * (A.wet ? 2.2 : 1); A.t += DT; for (const q of A.L) { q.sp0 = sp + 2; q.tx = A.x + dir * (q.off + 26); q.wait = 1; if (Math.abs(q.x - A.x - dir * q.off) > 260) { q.x = q.px = A.x + dir * q.off; q.y = q.py = this.gy(q.x / T) * T - 4; q.vy = 0; } }
+      if (!A) { const y = this.gy(c.x) * T, v = { k, name: 'the caravan', civ: c.c, sky: 1, seed: ihash(w.s, c.id, 5), cx: c.x, y: this.gy(c.x), x0: c.x - 9, x1: c.x + 9, car: c }, L = []; ['trader', 'guard', 'guard'].forEach((role, i) => { const s = ihash(v.seed, i, 9), N = FOLKN[c.c].split(' '), x = (c.x + [3, 8, -9][i] * dir) * T, n = new Folk({ v, vk: k, idx: i, civ: c.c, role, seed: s, name: N[(s + i) % N.length], x, y: Math.min(y, this.gy(x / T) * T) - 2, lo: -1e9, hi: 1e9, under: 1 }); n.sp0 = 42; n.gap = [3, 8, -9][i] * T; L.push(n); }); Civ.on.set(k, L); this.act.set(c.id, A = { L, v, x: c.x * T, y, ang: 0, roll: 0, t: 0 }); }
+      Civ.on.set(k, A.L); const n = A.L[0], ox = A.x; A.wet = w.surf(A.x / T) > SEA + 1; const sp = (40 + (c.lv || 0) * 14) * (A.wet ? 2.2 : 1); A.t += DT; for (const q of A.L) { q.sp0 = sp + 2; q.tx = A.x + dir * (q.gap + 26); q.wait = 1; if (Math.abs(q.x - A.x - dir * q.gap) > 260) { q.x = q.px = A.x + dir * q.gap; q.y = q.py = this.gy(q.x / T) * T - 4; q.vy = 0; } }
       const go = !(n.fear && !n.fear.dead) && n.talkT <= 0 && (Math.abs(P.x - A.x) > 74 || Math.abs(P.y - A.y) > 60 || P.dead) && !Nat.sk; A.v0 = toward(A.v0 || 0, go ? dir * sp : 0, 70 * DT); A.x += A.v0 * DT; const g = x => { if (w.surf(x / T) > SEA + 1) return SEA * T + 3; const s = w.surf(x / T) * T, y = Nat.floor(x, s - 10, 5); return y === null ? s : y; }; if (Game.tick % 4 === 0) { A.g0 = g(A.x - 14); A.g1 = g(A.x + 14); } if (A.g0) { A.y = lerp(A.y, (A.g0 + A.g1) / 2, 1 - Math.exp(-DT * 9)); A.ang = lerp(A.ang, clamp(Math.atan2(A.g1 - A.g0, 28), -.6, .6), 1 - Math.exp(-DT * 7)); } A.roll += (A.x - ox) / 6.5; if (A.wet) A.L.forEach((q, i) => { q.x = A.x + dir * [2, 15, -19][i]; q.y = A.y - 7 + Boat.wave(A.x); q.vx = 0; q.vy = 0; q.gr = true; if (!q.fear && q.talkT <= 0) q.face = dir; }); c.x = A.x / T; A.v.cx = c.x; A.v.y = A.y / T; A.dir = dir; if (c.lv === 2 && Math.abs(A.v0) > 5 && chance(.15)) FX.puff(A.x + dir * 12, A.y - 40, '#e8eef4', 1, 12, { vy: -24, a: .5 });
       if (!A.told && Math.abs(P.x - A.x) < 330) { A.told = 1; Game.ev('caravan'); if (!c.rt) UI.toast(`A caravan of ${this.N(c.c)}. Talk to the trader for rare goods.`, CIVS[c.c].c1); if (!Game.peaceful && !Nat.sk && !Nat.b && !Game.boss && w.day > 1 && chance(.4)) this.amb = { c, A, t: Game.tick + 260 }; }
     }
@@ -13170,7 +13173,7 @@ Object.assign(Titan, {
   need(P) { for (const k of ['r' + P.c, 'tower', 'arm', 'hall', 'gatehouse', 'mount', 'fire', 'smoke']) this.ask(k); if (this.sheets.length < TV.LOOKS && !this.jobs.includes('sheet')) this.jobs.push('sheet'); },
   ask(k) { if (this.art[k] || this.jobs.includes(k)) return this.art[k] || null; this.jobs.push(k); return null; },
   /* large pictures are painted in small bites, so nothing ever stutters */
-  work() { if (!this.jobs.length) return; if (!this.gen) { const k = this.jobs[0]; this.gen = k === 'sheet' ? this.sheet(this.sheets.length) : k[0] === 'r' ? this.rocket(k.slice(1)) : this[k](); } const t = performance.now(); let r; do r = this.gen.next(); while (!r.done && performance.now() - t < 2.4); if (r.done) { const k = this.jobs.shift(); this.gen = null; if (k === 'sheet') { this.sheets.push(r.value); if (this.sheets.length < TV.LOOKS) this.jobs.push('sheet'); } else this.art[k] = r.value; } },
+  work() { if (!this.jobs.length || this.wf === R.time) return; this.wf = R.time; /* once a picture, however many steps it took */ if (!this.gen) { const k = this.jobs[0]; this.gen = k === 'sheet' ? this.sheet(this.sheets.length) : k[0] === 'r' ? this.rocket(k.slice(1)) : this[k](); } const t = performance.now(); let r; do r = this.gen.next(); while (!r.done && performance.now() - t < 2.4); if (r.done) { const k = this.jobs.shift(); this.gen = null; if (k === 'sheet') { this.sheets.push(r.value); if (this.sheets.length < TV.LOOKS) this.jobs.push('sheet'); } else this.art[k] = r.value; } },
   round(v, x, y) { return clamp(Math.floor(1.1 + (1 - Math.abs(v + .36) / 1.36) * 5.1 + ((x + y) & 1 ? .3 : -.2)), 0, 6); },
   hw(y) { return y < 250 ? 74 * Math.pow(Math.sin(Math.min(1, (y + 3) / 250) * Math.PI / 2), .8) : y < 1186 ? 74 : 74 + (y - 1186) * .2; },
   *rocket(c) {
@@ -14915,7 +14918,7 @@ const Off = {
   P.refresh = function () { rf.call(this); const s = this.inv.off, m = this.sel === 'off' ? this.inv[this.mSel || 0] : this.inv[this.sel]; this.off = s && ITEM[s.k] || null; this.offOn = this.sel === 'off'; this.mainIt = m && ITEM[m.k] || null; };
 
   /* ----- two hands on one figure ----- */
-  Actor.prototype.animate = function (a, dt) { const R0 = this.rig, on = !!this.offOn, m = this.off ? this.mainIt : null; R0.offIt = this.off ? Off.shown(m, this.off) : null; R0.offMain = m; R0.offOn = on; an.call(this, a, dt); };
+  Actor.prototype.animate = function (a, dt) { const R0 = this.rig, h = this.off && this.off.key ? this.off : null, on = !!this.offOn, m = h ? this.mainIt : null; R0.offIt = h ? Off.shown(m, h) : null; R0.offMain = m; R0.offOn = on; an.call(this, a, dt); };
   Actor.prototype.look = function () { const o = lo.call(this), r = this.rig; o.off = r.offIt || null; o.offMuz = 0; if (o.off) { o.item = r.offMain; if (r.offOn) { o.offMuz = o.muzzle; o.muzzle = 0; } } return o; };
   /* how the hand that is not busy carries its thing */
   id.action = function (T0, S) {
@@ -15825,7 +15828,18 @@ Object.assign(Heal, {
   peek() {
     const p = Game.me, F = $('fade'); if (Game.mode !== 'play' || !p || p.dead || UI.win || R.iris.on || F.classList.contains('on') || Bosses.seq || Holes.busy || (R.gl && !R.ok)) { this.dk = 0; return; }
     const W = R.cv.width, H = R.cv.height, k = W / Cam.w, X = (p.x - Cam.ix - Cam.fx) * k, Y = (p.y - 18 - Cam.iy - Cam.fy) * k; if (X < 0 || Y < 0 || X > W || Y > H) { this.dk = 0; return; }
-    const c = this.pc || (this.pc = mkCanvas(64, 64)), g = this.pg || (this.pg = c.getContext('2d', { willReadFrequently: true })), n = 110 * k; g.imageSmoothingEnabled = false; g.fillStyle = '#000000'; g.fillRect(0, 0, 64, 64); g.drawImage(R.cv, X - n / 2, Y - n / 2, n, n, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); this.lum = m; if (m > 64) { if (this.dn) { this.dn = 0; this.note(''); } this.dk = 0; return; } if (++this.dk >= 3) { this.dk = 0; this.dark(m); }
+    if (R.gl) return this.ask(R.gl, X, Y, k, W, H);
+    const c = this.pc || (this.pc = mkCanvas(64, 64)), g = this.pg || (this.pg = c.getContext('2d', { willReadFrequently: true })), n = 110 * k; g.imageSmoothingEnabled = false; g.fillStyle = '#000000'; g.fillRect(0, 0, 64, 64); g.drawImage(R.cv, X - n / 2, Y - n / 2, n, n, 0, 0, 64, 64); const d = g.getImageData(0, 0, 64, 64).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); this.seen(m);
+  },
+  /* the graphics card copies a few dots when it has time and the answer is picked up some frames later: nothing ever waits for it */
+  ask(gl, X, Y, k, W, H) {
+    if (this.rq) return; const n = clamp(Math.round(110 * k), 24, Math.min(280, W, H)), x = clamp(Math.round(X - n / 2), 0, Math.max(0, W - n)), y = clamp(Math.round(H - Y - n / 2), 0, Math.max(0, H - n)); const b = gl.createBuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, b); gl.bufferData(gl.PIXEL_PACK_BUFFER, n * n * 4, gl.STREAM_READ); gl.readPixels(x, y, n, n, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); this.rq = { gl, n, b, s: gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), f: 0 }; gl.flush();
+  },
+  answer() {
+    const q = this.rq, gl = q.gl; if (gl !== R.gl || gl.isContextLost() || !q.s) { this.rq = null; return; } if (++q.f < 4) return; if (gl.getSyncParameter(q.s, gl.SYNC_STATUS) !== gl.SIGNALED) { if (q.f > 600) { gl.deleteSync(q.s); gl.deleteBuffer(q.b); this.rq = null; } return; } gl.deleteSync(q.s); this.rq = null; const d = this.pd && this.pd.length === q.n * q.n * 4 ? this.pd : (this.pd = new Uint8Array(q.n * q.n * 4)); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, q.b); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, d); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); gl.deleteBuffer(q.b); if (Game.mode !== 'play' || UI.win) return; let m = 0; for (let i = 0; i < d.length; i += 8) { const v = d[i] > d[i + 1] ? d[i] : d[i + 1], u = d[i + 2]; if (v > m) m = v; if (u > m) m = u; } this.seen(m);
+  },
+  seen(m) {
+    this.lum = m; if (m > 64) { if (this.dn) { this.dn = 0; this.note(''); } this.dk = 0; return; } if (++this.dk >= 3) { this.dk = 0; this.dark(m); }
   },
   /* first the graphics start again, then a new canvas takes over, then the page */
   dark(m) {
@@ -15846,13 +15860,14 @@ Object.assign(Heal, {
     if (p.dead > 8 && !Game.one) { this.tell('asleep'); this.wake(); }
     const B = $('bar').querySelectorAll('.slot > i'), n = p.inv.slice(0, 10).filter(Boolean).length; if (n && B.length && ![...B].some(e => e.style.backgroundImage && e.style.backgroundImage !== 'none')) { if ((this.eb = (this.eb || 0) + 1) >= 2) { this.eb = 0; this.tell('bar'); for (const s of UI.slots) s.last = 0; UI.icons = {}; UI.dirty = 1; } } else this.eb = 0;
     for (const k of ['s', 'g', 'e']) if (R[k] && R[k].isContextLost && R[k].isContextLost()) { this.tell('canvas'); for (const q of ['S', 'G', 'E']) { R[q] = mkCanvas(8, 8); R[q.toLowerCase()] = R[q].getContext('2d'); } R.resize(); break; }
-    if (this.blank() && this.often()) { this.tell('blank'); this.again(); }
     if (!this.bt || performance.now() - this.bt > 5000) { this.bt = performance.now(); Store.put('beat', { t: Date.now(), s: this.state() }); }
   },
 });
 {
   const lp = Game.loop, fr = R.frame, bad = Heal.bad; Heal.up = performance.now();
-  Game.loop = function (now) { Heal.fr++; return lp.call(this, now); }; R.frame = function (...a) { const v = fr.apply(this, a); if (performance.now() - Heal.pk > 1600) { Heal.pk = performance.now(); try { Heal.peek(); } catch (e) { Heal.bad('peek', e); } } return v; };
+  Game.loop = function (now) { Heal.fr++; return lp.call(this, now); }; R.frame = function (...a) { const v = fr.apply(this, a); if (performance.now() - Heal.pk > (Heal.dk ? 900 : R.gl ? 2500 : 9000)) { Heal.pk = performance.now(); try { Heal.peek(); } catch (e) { Heal.bad('peek', e); } } else if (Heal.rq) try { Heal.answer(); } catch (e) { Heal.rq = null; Heal.bad('peek', e); } return v; };
+  /* the drawings can only go missing while the page was away, so that is when they are looked at */
+  addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(() => { if (Heal.blank() && Heal.often()) { Heal.tell('blank'); Heal.again(); } }, 300); });
   Heal.bad = function (k, e) { bad.call(this, k, e); this.tell('e_' + k, e && e.stack || e); };
   /* one broken part never stops the others */
   for (const [k, o] of Object.entries({ Again, Ages, Discs, Smoke, Bolts, Draft, Car, Lg, City2, Duel, Far, Fire, Forge, Gate, God, Gov, Grudge, Holes, Home, Horde, Lairs, Eras, Terra, Orbit, Pow, Ruin, Scraper, Sea, Ship, Pets, Titan, Planner, Verse, NatHud, TripHud, Nav })) for (const f of ['tick', 'hud']) if (typeof o[f] === 'function') { const q = o[f], id = k + '.' + f; o[f] = function (...a) { try { return q.apply(this, a); } catch (e) { Heal.bad(id, e); } }; }
@@ -15861,6 +15876,37 @@ Object.assign(Heal, {
   { const b = Store.raw('beat', null); if (b && b.s && Date.now() - b.t < 864e5) setTimeout(() => Heal.tell('crash', JSON.stringify(b)), 5000); Store.put('beat', null); addEventListener('pagehide', () => Store.put('beat', null)); }
   /* swords that came later cut like their metal does */
   for (const i of ITEMS) if (isBlade(i) && !i.edge) i.edge = Object.assign({}, SWORDS[(TIERS[i.tier] || {}).k] || SWORDS.sunsteel);
+}
+
+/* ----- the picture never stops -----
+   One trader with something broken in the hand used to stop the whole screen: an error in the middle of a frame meant that nothing of it was shown.
+   Now every single thing is drawn on its own. What breaks is left out, the brushes are put back the way they were, and the rest of the picture goes on. */
+Object.assign(Heal, {
+  ok: 0, okS: 0, okN: 0,
+  /* how many brush settings are put aside right now */
+  count(c) { if (!c || c._n !== undefined) return; c._n = 0; const s = c.save, r = c.restore; c.save = function () { this._n++; s.call(this); }; c.restore = function () { if (this._n > 0) this._n--; r.call(this); }; },
+  back2(c, n) { if (!c || c._n === undefined) return; while (c._n > n) c.restore(); if (n) return; const k = c === R.e ? R.ES : 1; c.setTransform(k, 0, 0, k, -Cam.ix * k, -Cam.iy * k); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.filter = 'none'; c.setLineDash([]); c.shadowBlur = 0; },
+  part(k, f, o, q) { const { s, g, e } = R, a = s._n, b = g._n, c = e._n; try { return f.apply(o, q); } catch (x) { this.bad(k, x); this.back2(s, a); this.back2(g, b); this.back2(e, c); } },
+  guard(o, f, k) { const q = o[f]; if (typeof q === 'function') o[f] = function (...a) { return Heal.part(k, q, this, a); }; },
+  /* frames are asked for but none gets finished: new sheets first, then a new canvas */
+  stuck() {
+    const n = this.okN = this.okN + 1; this.tell('picture' + n); for (const q of ['S', 'G', 'E']) { R[q] = mkCanvas(8, 8); R[q.toLowerCase()] = R[q].getContext('2d'); } R.lr = null; R.cur = {}; R.prev = {}; Tiles.job = null; Tiles.want.length = 0;
+    if (n < 3 && R.gl && !R.gl.isContextLost()) { this.run('build', () => R.build()); R.resize(); } else if (n === 3) { this.gone = performance.now(); this.fresh(); } else { R.resize(); if (n > 5 && this.often()) this.again(); }
+  },
+});
+{
+  const G = { Again, Ages, Air, Blade, Bolts, Bombs, Bosses, Car, Cash, Casting, City, City2, Civ, Digs, Discs, Draft, Drops, Duel, Ents, Eras, Far, Fire, Fly, Forge, FX, Gate, God, Gov, Grid, Grow, Grudge, Guard, Haz, Holes, Home, Horde, Hwy, Knife, Legends, Lg, Lifts, Mega, Menu, Metro, Moves, Nat, Net, Orbit, Pad, Pets, Planner, Pow, Realm, Rescue, Roads, Scraper, Ship, Shots, Small, Smoke, Stars, Terra, Titan, Verse, Wars, Works };
+  for (const k in G) for (const f of ['draw', 'drawText', 'drawCars', 'front', 'sky', 'parked', 'glow', 'tag', 'tags', 'names', 'bubbles', 'flags', 'signs', 'light', 'lights']) if (Object.prototype.hasOwnProperty.call(G[k], f)) Heal.guard(G[k], f, k + '.' + f);
+  for (const f of ['marks', 'drawBack', 'drawFront', 'lights']) Heal.guard(Game, f, 'game.' + f); for (const f of ['plant', 'depth', 'farther', 'sunPos', 'smear']) Heal.guard(R, f, 'r.' + f);
+  Heal.guard(Rig.prototype, 'draw', 'figure'); Heal.guard(Actor.prototype, 'draw', 'person'); Heal.guard(Player.prototype, 'draw', 'player'); for (const f of ['tick', 'frame']) Heal.guard(Folk.prototype, f, 'folk.' + f);
+  /* one broken block leaves one hole, not a black screen */
+  const pt = paintTile; paintTile = function (...a) { try { return pt.apply(this, a); } catch (x) { Heal.bad('tile', x); return false; } };
+  const wo = R.world, li = R.light, sc = R.scenery, fr = R.frame, wd = Heal.watchdog;
+  R.world = function (...a) { for (const c of [this.s, this.g, this.e]) { Heal.count(c); if (c._n) Heal.back2(c, 0); } return Heal.part('world', wo, this, a); };
+  R.light = function (...a) { const v = Heal.part('light', li, this, a); return v || this.lr || li.apply(this, a); };
+  R.scenery = function (k, y) { const v = Heal.part('scenery', sc, this, [k, y]); return v; };
+  R.frame = function (...a) { const v = fr.apply(this, a); Heal.ok++; return v; };
+  Heal.watchdog = function () { if (!document.hidden && Game.world && this.fr !== this.fr0 && this.ok === this.ok0) { if (++this.okS >= 2) { this.okS = 0; this.stuck(); } } else { this.okS = 0; if (this.ok !== this.ok0 && this.okN && this.ok > (this.okM || 0) + 600) { this.okN = 0; this.okM = this.ok; } } this.ok0 = this.ok; this.fr0 = this.fr; return wd.call(this); };
 }
 
 </script>
