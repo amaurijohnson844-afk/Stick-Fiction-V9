@@ -3289,7 +3289,7 @@ class Player extends Actor {
     { const A = this.act, q = o.from; if (q && !o.shot && !o.pvp && !q.boss && A && A.reach && A.dmg && !A.calm && A.p <= A.w1 && !A.hit.has(q) && (q.x - this.x) * this.face > -6) { A.hit.add(q); this.connect(q, A, 1); if (q.dead || q.stun > 0) return false; } }
     const s = this.stat; if (o.shot && this.set === 'prismite' && chance(.25)) { FX.ring(this.x, this.y - 16, '#e79bff', 22, .3, 2); Snd.at('clink', this.x, this.y); this.iv = .1; return 'bounce'; }
     if (!o.fall && !o.fire) d = d * 60 / (60 + Math.max(0, s.def) * (o.pierce ? .5 : 1)); d *= o.pvp ? 1 : { easy: .5, normal: .7, hard: 1.45 }[Game.world.diff] || 1; if (this.chg && !o.fall) d *= .5; if (d !== d) d = 6; d = Math.max(1, Math.round(d * rnd(.92, 1.08))); this.hp -= d; this.sinceHurt = 0; if (!o.soft) this.iv = .6; this.flashT = .11; FX.text(this.x, this.y - 36, d, '#ff6a7a', 1.05); FX.spark(this.x, this.y - 18, this.rig.sk.c1, 9, 150, { white: 1 }); Snd.at('hurt', this.x, this.y); Cam.shake(clamp(.14 + d / 130, .14, .55)); Game.redFlash = Math.min(1, .35 + d / 70); const dx = o.dx || (o.from ? Math.sign(this.x - o.from.x) || 1 : 0);
-    if (dx && this.set !== 'ferrox' && !o.soft && !this.chg && !this.cut) { this.vx = dx * (o.kb || 160); this.vy = Math.min(this.vy, -115); this.kbT = .2; if (this.st !== 'swim' && this.st !== 'climb') this.go('air'); this.crouch = false; } this.rig.hurt(dx || 1); if (o.el) this.buff(o.el, o.el === 'burn' ? 4 : 5); if (this.emo) this.emo = null; if (this.st === 'sit' || this.st === 'sleep') this.go('air');
+    if (dx && this.set !== 'ferrox' && !o.soft && !this.chg && !this.cut) { this.vx = dx * (o.kb || 160); this.vy = Math.min(this.vy, -115); this.kbT = .2; if (this.st !== 'swim' && this.st !== 'climb') this.go('air'); this.crouch = false; } this.rig.hurt(dx || 1); if (o.el) this.buff(o.el, (o.el === 'burn' ? 4 : 5) * (o.from && o.from.boss ? 1 - bossEase()[2] : 1)); if (this.emo) this.emo = null; if (this.st === 'sit' || this.st === 'sleep') this.go('air');
     if (o.from && !o.shot && o.from.hp > 0 && !o.pvp) { const th = s.thorns; if (th) Game.damage(o.from, Math.max(2, d * th / 100), { by: this, kind: 'thorns' }); if (this.set === 'cindrite') Ents.status(o.from, 'burn', 4); } Game.ev('hurt', d); if (this.hp <= 0) this.die(o); return true;
   }
   perfectDodge(o) { this.perfect = true; this.iv = Math.max(this.iv, .5); this.critNext = 2.4; this.en = Math.min(this.maxEn, this.en + 25); this.cdDodge = 0; Game.slow(this.stat.slowmo ? 1.3 : .62); FX.ring(this.x, this.y - 16, '#ffffff', 34, .45, 3); FX.ring(this.x, this.y - 16, this.rig.sk.c2, 24, .35, 2); FX.text(this.x, this.y - 44, 'Perfect!', '#fff2a8', 1.15); Snd.at('perfect', this.x, this.y); if (this.set === 'umbrite') this.buff('hidden', 3); Game.ev('perfect'); return false; }
@@ -4740,7 +4740,9 @@ const Haz = {
 let UK = 1;
 class Part { constructor(o, w, h, mul = 1, hurt = 0) { this.owner = o; this.w = w; this.h = h; this.mul = mul; this.hk = hurt; this.x = o.x; this.y = o.y; this.off = false; } get cx() { return this.x; } get cy() { return this.y; } get dead() { return this.owner.dead; } get D() { return this.owner.D; } get net() { return this.owner.net; } get stun() { return 0; } get fx() { return this.owner.fx; } get hp() { return this.owner.hp; } get lvl() { return this.owner.lvl; } get boss() { return 1; } box() { return [this.x - this.w / 2, this.y - this.h / 2, this.x + this.w / 2, this.y + this.h / 2]; } set(x, y) { this.x = x; this.y = y; } }
 /* bosses go easier on you on the softer difficulties: health, hits, and how much longer they wait between two attacks */
-const BEASE = { peaceful: [.75, .75, .4], easy: [.75, .75, .4], normal: [.6, .6, .4] }, bossEase = () => BEASE[Game.world && Game.world.diff] || [1, 1, 0];
+const BEASE = { peaceful: [.45, .4, .5, .3], easy: [.45, .4, .5, .3], normal: [.4, .4, .5, .4] }, bossEase = () => BEASE[Game.world && Game.world.diff] || [1, 1, 0, 1.25];
+/* the level a boss has grown to with the shards you hold: slowly on the softer difficulties. The Eclipse has no land of its own, so it always grows */
+const bossGrow = k => 1.6 + Game.shards().length * (k === 'eclipse' ? Math.max(.9, bossEase()[3]) : bossEase()[3]);
 class Boss extends Mob {
   init() { const E = bossEase(); this.hpMax = Math.max(1, Math.round(this.hpMax * E[0])); this.hp = this.hpMax; this.dmg *= E[1]; this.wait = E[2]; this.boss = 1; this.keep = 1; this.ghost = 1; this.soft = 1; this.parts = []; this.ph = 1; this.name = this.D.n; this.hx = this.x; this.hy = this.y; this.lone = 0; this.mv = ''; this.build(); }
   build() {} brain() {} part(w, h, m, k) { const p = new Part(this, w, h, m, k); this.parts.push(p); return p; }
@@ -4902,7 +4904,7 @@ const Bosses = {
   shardOf: k => (GUARDS.find(s => s[3] === k) || [])[0],
   shrine(x, y, b) { if (Game.boss || this.call) return; const w = Game.world, cx = (x + b.fw / 2) * T, fy = (y + b.fh) * T, n = w.nearestShrine(cx, () => true); if (!n) return; if (Lairs.beaten().has(n.boss) && !Again.miss(n.boss).length) { if (Bag.count(Game.me.inv, 'stardust') < 5) { Game.say(`You already have what ${MOBS[n.boss].n} drops. Offer 5 stardust to fight ${MOBS[n.boss].n} again.`); return; } Bag.take(Game.me.inv, 'stardust', 5); UI.dirty = 1; } if (Game.peaceful && !Game.creative) { Game.say('Guardians sleep in peaceful worlds.'); return; } if (Net.host()) this.wake(n.boss, cx, fy); else Net.ask('wake', { k: n.boss, x: cx, y: fy }); },
   wake(k, x, y) { if (this.call || Game.boss) return; this.call = { k, x, y, t: 0 }; Net.say('wake', { k, x, y }); }, 
-  level(k) { let l = 2; for (const b in BIOME) if (BIOME[b].boss === k) l = BIOME[b].lvl; return Math.max(l, 1.6 + Game.shards().length * 1.25); },
+  level(k) { let l = 2; for (const b in BIOME) if (BIOME[b].boss === k) l = BIOME[b].lvl; return Math.max(l, bossGrow(k)); },
   tick() {
     Haz.tick(); const c = this.call; if (c) { c.t += DT; if (Game.tick % 2 === 0) FX.add('mote', c.x + rnd(-40, 40), c.y - rnd(80), 0, -60, 1, 2, '#ffcf4a'); if (c.t > .1 && !c.b) { c.b = 1; FX.beam(c.x, c.y - 30, c.x, c.y - 800, '#ffcf4a', 12, 1.8); Snd.at('charge', c.x, c.y); Cam.shake(.4); } if (c.t > 1.6) { this.call = null; if (!c.net) { const m = Ents.spawn(c.k, c.x, c.y, this.level(c.k)); if (m) { m.hx = c.x; m.hy = c.y; } } const D = MOBS[c.k]; UI.card(D.n, D.say, D.c); if (Game.me && FX.onView(c.x, c.y, 400)) Game.focus = [c.x, c.y - 70, 1.2]; } }
     if (!Game.boss || Game.boss.dead || !Ents.a.includes(Game.boss)) Game.boss = Ents.a.find(m => m.boss && m.k !== 'mirror' && Math.abs(m.x - Game.me.x) < 2200) || null; Game.noSpawn = !!Game.boss || !!this.seq || !!Game.raid; if (this.seq) this.play(this.seq);
@@ -8516,7 +8518,7 @@ const WX = {
 };
 {
   const nx = Boss.prototype.next, go = Boss.prototype.go;
-  const hard = () => ({ peaceful: .35, easy: .35, normal: .5, hard: 1.35 })[Game.world && Game.world.diff] || 1;
+  const hard = () => ({ peaceful: .2, easy: .2, normal: .3, hard: 1.35 })[Game.world && Game.world.diff] || 1;
   /* which one comes next: the old attacks stay in the mix, the big one comes when it gets furious for the last time and then now and then */
   const wild = s => { const L = WL[s.k]; if (!L) return ''; s.wn = (s.wn || 0) + 1; if (s.ph > 2 && (!s.wu || s.wn - s.wu > 6)) { s.wu = s.wn; return s.k[0] === 'w' ? 'w_ult' : L[0].slice(0, 2) + 'ult'; } if (!chance([0, .5, .62, .7][s.ph])) return ''; const q = L.filter(k => k !== s.wq); return s.wq = pick(q); };
   Boss.prototype.next = function (L) { const p = this.tgt || Game.me; if (p && WX[this.k] && this.ph > 1 && chance((this.ph > 2 ? .55 : .3) * hard())) WX[this.k].call(this, p); const k = wild(this); if (k) { this.mv = k; return this.go(k); } nx.call(this, L); };
@@ -13627,7 +13629,7 @@ const Lairs = {
 {
   const fl = Bosses.fall, lv = Bosses.level, ac = Game.act, us = Game.useItem, ge = Net.get, st = Game.step, cl = Bosses.clear, ar = Holes.arrows, lk = Space.look;
   Bosses.fall = function (m) { if (Net.host() && m.k !== 'eclipse' && m.k !== 'mirror' && m.k !== 'oblivion') Lairs.smash(m); fl.call(this, m); if (m.k !== 'mirror') Lairs.won(m); };
-  Bosses.level = function (k) { const L = LAIR[k]; return L ? Math.max(L.lvl, 1.6 + Game.shards().length * 1.25) : k === 'oblivion' ? 13 : lv.call(this, k); };
+  Bosses.level = function (k) { const L = LAIR[k]; return L ? Math.max(L.lvl, bossGrow(k)) : k === 'oblivion' ? 13 : lv.call(this, k); };
   Bosses.clear = function () { Lairs.clear(); return cl.call(this); };
   Game.act = function (x, y, b, p) { if (b.act === 'lair') { Lairs.wake(x, y, b); return true; } if (b.act === 'ruin') { Game.say(b.lair ? `${LAIR[b.lair].n} is beaten and the altar broke with it. There is another one further away.` : 'This shrine broke when its guardian fell. There are more of them, further out.'); return true; } return ac.call(this, x, y, b, p); };
   Game.useItem = function (p, q, i) { if (q.key !== 'endhorn') return us.call(this, p, q, i); if (p === this.me) Lairs.call(); return true; };
