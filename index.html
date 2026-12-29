@@ -4739,13 +4739,15 @@ const Haz = {
 /* ---------- shared by all guardians ---------- */
 let UK = 1;
 class Part { constructor(o, w, h, mul = 1, hurt = 0) { this.owner = o; this.w = w; this.h = h; this.mul = mul; this.hk = hurt; this.x = o.x; this.y = o.y; this.off = false; } get cx() { return this.x; } get cy() { return this.y; } get dead() { return this.owner.dead; } get D() { return this.owner.D; } get net() { return this.owner.net; } get stun() { return 0; } get fx() { return this.owner.fx; } get hp() { return this.owner.hp; } get lvl() { return this.owner.lvl; } get boss() { return 1; } box() { return [this.x - this.w / 2, this.y - this.h / 2, this.x + this.w / 2, this.y + this.h / 2]; } set(x, y) { this.x = x; this.y = y; } }
+/* bosses go easier on you on the softer difficulties: health, hits, and how much longer they wait between two attacks */
+const BEASE = { peaceful: [.75, .75, .4], easy: [.75, .75, .4], normal: [.6, .6, .4] }, bossEase = () => BEASE[Game.world && Game.world.diff] || [1, 1, 0];
 class Boss extends Mob {
-  init() { this.boss = 1; this.keep = 1; this.ghost = 1; this.soft = 1; this.parts = []; this.ph = 1; this.name = this.D.n; this.hx = this.x; this.hy = this.y; this.lone = 0; this.mv = ''; this.build(); }
+  init() { const E = bossEase(); this.hpMax = Math.max(1, Math.round(this.hpMax * E[0])); this.hp = this.hpMax; this.dmg *= E[1]; this.wait = E[2]; this.boss = 1; this.keep = 1; this.ghost = 1; this.soft = 1; this.parts = []; this.ph = 1; this.name = this.D.n; this.hx = this.x; this.hy = this.y; this.lone = 0; this.mv = ''; this.build(); }
   build() {} brain() {} part(w, h, m, k) { const p = new Part(this, w, h, m, k); this.parts.push(p); return p; }
   floor(x = this.x) { return floorAt(x, this.hy); }
   go(st) { if (this.parts && st === 'idle' && this.st === '') st = 'intro'; super.go(st); }
   think(w, P) {
-    if (this.st === 'intro') { this.vx = this.vy = 0; this.safe = 1; this.safeText = 'Waking'; if (this.stT > 1.7) { this.safe = 0; this.go('walk'); } return; } if (!P) { this.lone += DT; this.vx *= .95; this.vy *= .95; if (this.lone > 4) { this.quiet = 1; this.dead = 1; FX.boom(this.x, this.cy, this.D.c, 60, { smoke: 1 }); Net.died(this, 1); Game.say(`${this.name} went back to sleep.`); } return; } this.lone = 0; const k = this.hp / this.hpMax, ph = k < .34 ? 3 : k < .67 ? 2 : 1; if (ph > this.ph && this.st !== 'rage') { this.ph = ph; this.go('rage'); } if (this.st === 'rage') { this.vx *= .9; this.vy *= .9; this.safe = 1; this.safeText = 'Furious'; if (this.stT > 1) { this.safe = 0; this.go('walk'); } return; } this.brain(w, P);
+    if (this.st === 'intro') { this.vx = this.vy = 0; this.safe = 1; this.safeText = 'Waking'; if (this.stT > 1.7) { this.safe = 0; this.go('walk'); } return; } if (!P) { this.lone += DT; this.vx *= .95; this.vy *= .95; if (this.lone > 4) { this.quiet = 1; this.dead = 1; FX.boom(this.x, this.cy, this.D.c, 60, { smoke: 1 }); Net.died(this, 1); Game.say(`${this.name} went back to sleep.`); } return; } this.lone = 0; const k = this.hp / this.hpMax, ph = k < .34 ? 3 : k < .67 ? 2 : 1; if (ph > this.ph && this.st !== 'rage') { this.ph = ph; this.go('rage'); } if (this.st === 'rage') { this.vx *= .9; this.vy *= .9; this.safe = 1; this.safeText = 'Furious'; if (this.stT > 1) { this.safe = 0; this.go('walk'); } return; } if (this.st === 'walk' && this.wait) this.stT -= this.dt * this.wait; this.brain(w, P);
   }
   next(L) { const a = L.filter(k => k && k !== this.mv); this.mv = pick(a.length ? a : L); this.go(this.mv); }
   hz(o) { return Haz.add(Object.assign({ by: this, dmg: this.dmg, c: this.D.c, el: this.D.el }, o)); }
@@ -8514,7 +8516,7 @@ const WX = {
 };
 {
   const nx = Boss.prototype.next, go = Boss.prototype.go;
-  const hard = () => ({ easy: .5, normal: 1, hard: 1.35 })[Game.world && Game.world.diff] || 1;
+  const hard = () => ({ peaceful: .35, easy: .35, normal: .5, hard: 1.35 })[Game.world && Game.world.diff] || 1;
   /* which one comes next: the old attacks stay in the mix, the big one comes when it gets furious for the last time and then now and then */
   const wild = s => { const L = WL[s.k]; if (!L) return ''; s.wn = (s.wn || 0) + 1; if (s.ph > 2 && (!s.wu || s.wn - s.wu > 6)) { s.wu = s.wn; return s.k[0] === 'w' ? 'w_ult' : L[0].slice(0, 2) + 'ult'; } if (!chance([0, .5, .62, .7][s.ph])) return ''; const q = L.filter(k => k !== s.wq); return s.wq = pick(q); };
   Boss.prototype.next = function (L) { const p = this.tgt || Game.me; if (p && WX[this.k] && this.ph > 1 && chance((this.ph > 2 ? .55 : .3) * hard())) WX[this.k].call(this, p); const k = wild(this); if (k) { this.mv = k; return this.go(k); } nx.call(this, L); };
