@@ -574,7 +574,7 @@ function addWall(key, name, o = {}) {
 }
 /* 'bar_cuprel:8 #wood:4' - a leading # means "any item of that group" */
 function rec(out, n, st, ins) {
-  RECIPES.push({ out, n, st, in: ins.split(' ').map(s => { const i = s.lastIndexOf(':'); return i < 0 ? [s, 1] : [s.slice(0, i), +s.slice(i + 1)]; }) });
+  RECIPES.push({ out, n, st, in: ins.split(' ').filter(Boolean).map(s => { const i = s.lastIndexOf(':'); return i < 0 ? [s, 1] : [s.slice(0, i), +s.slice(i + 1)]; }) });
 }
 
 /* ---------- materials ---------- */
@@ -780,7 +780,7 @@ stn('bench', 2, 2, '#b98149', '#wood:10', 'hand'); stn('kiln', 3, 3, '#8b7f7a', 
 stn('forge', 3, 2, '#6f7a8c', 'bar_cuprel:5 #stone:10', 'bench', { light: [.5, .25, .1], glow: 1 }); stn('pot', 2, 2, '#5b5f6b', '#stone:8 #wood:6', 'bench', { light: [1, .55, .25], glow: 1, fire: 1 });
 stn('loom', 3, 3, '#c99a5f', '#wood:14 rope:2', 'bench'); stn('volt', 3, 2, '#4d6b7d', 'bar_cuprel:8 wire_cuprel:8 #wood:8', 'forge', { light: [.2, .7, .9], glow: 1 });
 stn('brew', 2, 2, '#7fd6c9', 'glass:8 bar_cuprel:3', 'forge', { light: [.2, .6, .5], glow: 1 }); stn('mason', 2, 2, '#9aa3b0', '#wood:8 #stone:8 flint:4', 'bench'); stn('dye', 2, 2, '#b98a6a', '#wood:12 globgel:2', 'bench');
-stn('infuse', 3, 3, '#6a4fa0', 'plate_voltite:4 #gem:5 bar_ferrox:6', 'forge', { light: [.6, .3, 1], glow: 1 }); stn('sun', 3, 3, '#f1c65c', 'bar_umbrite:10', 'forge', { light: [1.1, .85, .4], glow: 1 });
+stn('infuse', 3, 3, '#6a4fa0', 'plate_voltite:4 #gem:5 bar_ferrox:6', 'forge', { light: [.6, .3, 1], glow: 1 }); stn('sun', 3, 3, '#f1c65c', '', 'forge', { light: [1.1, .85, .4], glow: 1 });
 const WICKS = [['plain', 'Wicklight', '#ffb347', 'globgel:1 #wood:1'], ...GEMS.slice(0, 8).map(g => [g[0], g[1] + ' wicklight', g[2], `globgel:1 #wood:1 dust_${g[0]}:1`]), ['frost', 'Coldwick', '#9fe8ff', 'frostfur:1 #wood:1'], ['hollow', 'Hollowwick', '#a55cff', 'hollowash:1 #wood:1']];
 for (const [k, n, c, ins] of WICKS) { addBlock('wick_' + k, n, { solid: 0, sprite: 'wick', furn: 1, fw: 1, fh: 1, col: c, light: hex2rgb(c).map(v => Math.pow(v / 255, .7) * 1.12), glow: 1, fire: 1, hard: 1, tool: 'any', anyside: 1, wick: 1, desc: 'A small steady light. Sticks to floors, sides and walls.' }); rec('wick_' + k, 4, 'hand', ins); }
 addBlock('campfire', 'Campfire', { solid: 0, furn: 1, sprite: 'campfire', fw: 2, fh: 1, col: '#8a5a3a', light: [1.2, .7, .3], glow: 1, fire: 1, floor: 1, hard: 6, tool: 'any', warm: 1, desc: 'Keeps you warm and slowly heals anyone nearby.' }); rec('campfire', 1, 'hand', '#wood:8 #stone:4');
